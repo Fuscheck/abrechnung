@@ -82,6 +82,8 @@ input[type=date]{min-height:44px}
 .dlabel{flex:1;text-align:center}
 .dlabel b{display:block;font-size:21px;font-weight:700}
 .dlabel span{font-size:13px;color:var(--dim)}
+.dprel{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:650;border:1px solid var(--line);color:var(--dim)}
+.dprel.heute{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .cards-list{display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
 .cardrow{display:flex;gap:7px;align-items:center}
 .cardrow .idx{width:26px;flex:0 0 26px;font-size:12px;color:var(--dim);text-align:right}
@@ -707,7 +709,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-28 16:10";
+const APP_VERSION="2026-11-28 17:10";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1360,7 +1362,16 @@ function dpBlock(key,rows){
 function renderDienstTag(){
   if(!dpCur)dpCur=iso(new Date());
   $("dpName").textContent=dayLabel(dpCur);
-  $("dpDate").textContent=dateLabel(dpCur);
+  const dd=$("dpDate");dd.textContent=dateLabel(dpCur);
+  const diff=Math.round((parseISO(dpCur)-parseISO(iso(new Date())))/86400000);
+  const rel = diff===0?"Heute" : diff===1?"Morgen" : diff===2?"\u00dcbermorgen"
+            : diff===-1?"Gestern"
+            : diff>0?("in "+diff+" Tagen") : ("vor "+(-diff)+" Tagen");
+  const tag=document.createElement("span");
+  tag.className="dprel"+(diff===0?" heute":"");
+  tag.textContent=rel;
+  dd.appendChild(document.createTextNode(" "));
+  dd.appendChild(tag);
   const box=$("dpTag");box.innerHTML="";
   const r=dpDays[dpCur];
   if(!r){
