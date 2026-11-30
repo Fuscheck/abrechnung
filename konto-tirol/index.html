@@ -723,7 +723,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-30 03:05";
+const APP_VERSION="2026-11-30 16:00";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1409,7 +1409,7 @@ function renderDienstTag(){
   }else{
     const teile={frueh:(r.frueh||[]).slice(),mittag:(r.mittag||[]).slice(),abend:(r.abend||[]).slice()};
     const iS=teile.frueh.findIndex(x=>(x[0]||"")==="Salatbuffet");
-    if(iS>=0){teile.abend=teile.abend.concat([teile.frueh[iS]]);teile.frueh.splice(iS,1);}
+    if(iS>=0){teile.abend=[teile.frueh[iS]].concat(teile.abend);teile.frueh.splice(iS,1);}
     ["frueh","mittag","abend"].forEach(k=>box.appendChild(dpBlock(k,teile[k])));
     if(r.frei){
       const f=document.createElement("div");f.className="dpblock";
