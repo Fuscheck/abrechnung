@@ -202,6 +202,7 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .dpab i{font-style:normal;color:var(--dim)}
 .dpab b{font-weight:600}
 .dpab.kopf{border-bottom:1px solid var(--line);padding-bottom:5px}
+.dpab.voll b{grid-column:2 / 4;text-align:center}
 .st-I{--sc:#97CAFA}.st-II{--sc:#BAE293}.st-III{--sc:#FFFCA4}.st-R{--sc:#EE7AB6}
 .dprow.stat,.dpab.stat{border-left:3px solid var(--sc);border-right:3px solid var(--sc);
   padding-left:10px;padding-right:10px;border-radius:7px;
@@ -723,7 +724,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-30 16:00";
+const APP_VERSION="2026-11-30 16:15";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1358,8 +1359,8 @@ function dpBlock(key,rows){
     rows.forEach(r=>{
       const m=/^Chef\s*([^\u00b7]*?)\s*(?:\u00b7\s*Commi\s*(.*))?$/.exec(r[1]||"");
       if(!m){
-        const d=document.createElement("div");d.className="dprow"+stKl(r[0]);
-        const a=document.createElement("span");a.textContent=r[0]||"";
+        const d=document.createElement("div");d.className="dpab voll"+stKl(r[0]);
+        const a=document.createElement("i");a.textContent=r[0]||"";
         const b=document.createElement("b");b.textContent=r[1]||"\u2013";
         d.append(a,b);c.appendChild(d);return;
       }
