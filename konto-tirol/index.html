@@ -669,6 +669,9 @@ function addDays(s,n){const d=parseISO(s);d.setDate(d.getDate()+n);return iso(d)
 function kw(s){const d=parseISO(s);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   t.setDate(t.getDate()+4-(t.getDay()||7));
   return Math.ceil(((t-new Date(t.getFullYear(),0,1))/864e5+1)/7);}
+function wkey(s){const d=parseISO(s);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  t.setDate(t.getDate()+4-(t.getDay()||7));
+  return t.getFullYear()+"-W"+String(kw(iso(t))).padStart(2,"0");}
 function dayLabel(s){const d=parseISO(s);return DAYNAMES[d.getDay()]+" (KW "+kw(s)+")";}
 function dateLabel(s){const d=parseISO(s);
   return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();}
@@ -709,7 +712,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-30 02:00";
+const APP_VERSION="2026-11-30 02:30";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1437,8 +1440,19 @@ function openDpImport(){
 function renderDienstplan(){
   const box=$("dpSlots");box.innerHTML="";
   const grid=document.createElement("div");grid.className="tiles dptiles";
+  // Welche Woche deckt eine hochgeladene Datei ab: "Diese Woche" die Woche des
+  // Hochladens, "Naechste Woche" die darauf folgende. Dadurch rutscht der Plan
+  // am Montag von selbst nach vorn, ohne dass etwas verschoben oder geloescht wird.
+  const heute=iso(new Date());
+  const fuer={};
+  infos.filter(x=>x.kind==="dienstplan"&&x.file_path).forEach(x=>{
+    const hoch=iso(new Date(x.updated_at));
+    const k=wkey(x.title===DP_SLOTS[1]?addDays(hoch,7):hoch);
+    if(!fuer[k]||new Date(x.updated_at)>new Date(fuer[k].updated_at))fuer[k]=x;
+  });
+  const wochen=[wkey(heute),wkey(addDays(heute,7))];
   DP_SLOTS.forEach((slot,i)=>{
-    const it=infos.find(x=>x.kind==="dienstplan"&&x.title===slot);
+    const it=fuer[wochen[i]];
     const t=document.createElement("button");
     t.className="tile "+(i?"t-dp":"t-abr");
     const ic=document.createElement("span");ic.className="ic";ic.innerHTML=DPTILEIC;
@@ -1446,7 +1460,7 @@ function renderDienstplan(){
     const sb2=document.createElement("span");sb2.className="sb";
     sb2.textContent=it?((it.file_type==="pdf"?"PDF":"Bild")+" \u00b7 "+
       new Date(it.updated_at).toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit"}))
-      :"Noch nichts hochgeladen";
+      :(i?"Kommt bald":"Noch nichts hochgeladen");
     const go=document.createElement("span");go.className="go";go.textContent="\u203a";
     t.append(ic,nm,sb2,go);
     if(it&&isNew(it)){const bd=document.createElement("span");bd.className="badge";bd.textContent="NEU";t.appendChild(bd);}
