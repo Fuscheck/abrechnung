@@ -164,6 +164,17 @@ tr.lk td:first-child::after{content:" 🔒";font-size:10px}
 .t-abr{--tint:#4493f8;--glow:rgba(68,147,248,.13)}
 .t-dp{--tint:#e9b949;--glow:rgba(233,185,73,.13)}
 .t-abl{--tint:#3fb950;--glow:rgba(63,185,80,.12)}
+.tile.bau{opacity:.9}
+.tile.bau .go{display:none}
+.tile.bau::before{content:"";position:absolute;left:-14%;right:-14%;top:52%;height:23px;
+  transform:rotate(-7deg);z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(135deg,#F2C200 0 13px,#1b1b1b 13px 26px);
+  box-shadow:0 2px 7px rgba(0,0,0,.35)}
+.tile.bau .bautxt{position:absolute;left:0;right:0;top:52%;height:23px;line-height:23px;
+  transform:rotate(-7deg);z-index:3;pointer-events:none;text-align:center;
+  font-size:10px;font-weight:800;letter-spacing:.18em;color:#1b1b1b;
+  text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.tile.bau b,.tile.bau .sb{opacity:.55}
 .t-anl{--tint:#b07cf0;--glow:rgba(176,124,240,.12)}
 .tile .ic{background:color-mix(in srgb, var(--tint) 16%, transparent);color:var(--tint)}
 .tile .ic .sld{fill:var(--icf,var(--tint))}
@@ -712,7 +723,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-30 02:30";
+const APP_VERSION="2026-11-30 02:50";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1202,6 +1213,18 @@ function renderStart(){
   const anl=infos.filter(i=>i.kind==="anleitung");
   setTile("t-anl", anl.length===1?anl[0].title:(anl.length?anl.length+" Anleitungen":"Noch leer"),
     anl.filter(isNew).length);
+
+  // Ablaeufe und Anleitung sind noch im Bau: fuer alle ausser dem Admin gesperrt
+  [["t-abl"],["t-anl"]].forEach(([id])=>{
+    const el=$(id);if(!el)return;
+    const t=el.closest(".tile");if(!t)return;
+    const bau=!adminUI();
+    t.classList.toggle("bau",bau);
+    let x=t.querySelector(".bautxt");
+    if(bau){ if(!x){x=document.createElement("span");x.className="bautxt";t.appendChild(x);}
+             x.textContent="IN ARBEIT"; }
+    else if(x)x.remove();
+  });
 
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
 }
@@ -1891,6 +1914,7 @@ $("dpPaste").onclick=async()=>{
 document.querySelectorAll("nav button[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
   const go=b.dataset.go;
+  if(b.classList.contains("bau"))return;
   if(go==="ablaeufe"||go==="anleitung"){
     const kind=go==="ablaeufe"?"plan":"anleitung";
     const list=infos.filter(i=>i.kind===kind);
