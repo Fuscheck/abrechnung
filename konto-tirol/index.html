@@ -39,7 +39,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
   font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:30}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 12px 24px;min-height:calc(100dvh - 68px)}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 12px 24px;min-height:calc(100dvh - 68px)}
 h1{font-size:19px;margin:4px 0 12px;font-weight:650}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
 .card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
@@ -237,6 +237,19 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .dprow b{flex:1;font-weight:600}
 .dpfrei{font-size:13px;color:var(--dim);padding:8px 2px 0}
 .dpempty{font-size:14px;color:var(--dim);padding:6px 2px}
+.ablsub{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+  font-weight:650;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.ablsub:first-child{margin-top:0;padding-top:0;border-top:none}
+.ablrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);
+  font-size:14.5px;cursor:pointer}
+.ablrow:last-child{border-bottom:none}
+.ablrow b{flex:1;font-weight:600}
+.ablrow .pf{font-size:11px;color:var(--dim);font-weight:650}
+.ablrow .ch{color:var(--dim);font-size:17px;line-height:1}
+.ablrow.zu{cursor:default}
+.ablrow.zu b{text-decoration:line-through;opacity:.45;font-weight:500}
+.ablrow .bau2{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#1b1b1b;
+  background:#F2C200;border:1px solid #1b1b1b;padding:2px 7px;border-radius:4px;white-space:nowrap}
 .dpfiles{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:18px 2px 8px;font-weight:650}
 .dpslot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .dpslot h3{margin:0 0 8px;font-size:14px}
@@ -334,6 +347,7 @@ nav button{position:relative}
 
   <section id="v-ablaeufe" class="hide">
     <h1>Abläufe</h1>
+    <div id="ablBloecke"></div>
     <div class="card"><div id="list-plan"></div><div class="note" id="empty-plan"></div></div>
     <button class="btn acc hide adminonly" data-new="plan" style="width:100%">+ Neuer Ablauf</button>
   </section>
@@ -729,7 +743,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-01 15:30";
+const APP_VERSION="2026-12-01 23:55";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1237,7 +1251,12 @@ function renderStart(){
 function renderList2(kind){
   const box=$("list-"+(kind==="plan"?"plan":kind));if(!box)return;
   box.innerHTML="";
-  const list=infos.filter(i=>i.kind===kind);
+  let list=infos.filter(i=>i.kind===kind);
+  if(kind==="plan"){
+    const bekannt=new Set(ABL_EXTRA);
+    ABL_BLOECKE.forEach(b=>b.gruppen.forEach(g=>g.rows.forEach(r=>bekannt.add(r[0]))));
+    list=list.filter(i=>!bekannt.has(i.title));
+  }
   list.forEach(it=>box.appendChild(infoRow(it)));
   const e=$("empty-"+(kind==="plan"?"plan":kind));if(e)e.textContent=list.length?"":"Noch keine Einträge.";
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
@@ -1250,6 +1269,75 @@ function infoRow(it){
   if(isNew(it)){const n=document.createElement("em");n.className="neu";n.textContent="NEU";d.querySelector("b").appendChild(n);}
   d.onclick=()=>openInfo(it,null);
   return d;
+}
+const ABL_BLOECKE=[
+ {key:"frueh",titel:"Morgen",gruppen:[
+   {sub:"F\u00fcr alle",rows:[
+     ["Morgen \u00b7 Station I","Station I"],
+     ["Morgen \u00b7 Station II","Station II"],
+     ["Morgen \u00b7 Station III","Station III"],
+     ["Morgen \u00b7 Restaurant","Restaurant"]]}]},
+ {key:"mittag",titel:"Mittag",gruppen:[
+   {sub:"F\u00fcr alle",rows:[
+     ["Mittag \u00b7 Station I","Station I"],
+     ["Mittag \u00b7 Station II","Station II"],
+     ["Mittag \u00b7 Station III","Station III"],
+     ["Mittag \u00b7 Restaurant","Restaurant"]]}]},
+ {key:"abend",titel:"Abend",gruppen:[
+   {sub:"Chef de Rang",rows:[
+     ["Abend Chef \u00b7 Station I","Station I"],
+     ["Abend Chef \u00b7 Station II","Station II"],
+     ["Abend Chef \u00b7 Station III","Station III"],
+     ["Abend Chef \u00b7 Restaurant","Restaurant"]]},
+   {sub:"Commi de Rang",rows:[
+     ["Abend Commi \u00b7 Station I","Station I"],
+     ["Abend Commi \u00b7 Station II","Station II"],
+     ["Abend Commi \u00b7 Station III","Station III"],
+     ["Abend Commi \u00b7 Restaurant","Restaurant"]]}]}
+];
+const ABL_EXTRA=["Weinliste Saal","Weinliste Restaurant","Veranstaltung Vorlage"];
+function ablFind(t){return infos.find(i=>i.kind==="plan"&&i.title===t);}
+function ablRow(slot,label){
+  const it=ablFind(slot);
+  const d=document.createElement("div");d.className="ablrow"+(it?"":" zu");
+  const b=document.createElement("b");b.textContent=label;d.appendChild(b);
+  if(it){
+    if(isNew(it)){const n=document.createElement("em");n.className="neu";n.textContent="NEU";b.appendChild(n);}
+    const pf=document.createElement("span");pf.className="pf";
+    pf.textContent=(it.file_type==="pdf"?"PDF":it.file_path?"Bild":"Text");d.appendChild(pf);
+    const ch=document.createElement("span");ch.className="ch";ch.textContent="\u203a";d.appendChild(ch);
+    d.onclick=()=>openInfo(it,"ablaeufe");
+  }else{
+    const t=document.createElement("span");t.className="bau2";t.textContent="IN ARBEIT";d.appendChild(t);
+    if(adminUI()){
+      d.classList.remove("zu");
+      const ch=document.createElement("span");ch.className="ch";ch.textContent="+";d.appendChild(ch);
+      d.onclick=()=>{openForm(null);$("if-kind").value="plan";$("if-title").value=slot;};
+    }
+  }
+  return d;
+}
+function renderAblaeufe(){
+  const box=$("ablBloecke");if(!box)return;box.innerHTML="";
+  ABL_BLOECKE.forEach(bl=>{
+    const c=document.createElement("div");c.className="dpblock";
+    const h=document.createElement("h3");
+    const ic=document.createElement("span");ic.innerHTML=DPICON[bl.key];h.appendChild(ic.firstChild);
+    h.appendChild(document.createTextNode(bl.titel));
+    c.appendChild(h);
+    bl.gruppen.forEach(g=>{
+      const t=document.createElement("div");t.className="ablsub";t.textContent=g.sub;c.appendChild(t);
+      g.rows.forEach(([slot,label])=>c.appendChild(ablRow(slot,label)));
+    });
+    box.appendChild(c);
+  });
+  const extra=ABL_EXTRA.filter(t=>ablFind(t)||adminUI());
+  if(extra.length){
+    const c=document.createElement("div");c.className="dpblock";
+    const h=document.createElement("h3");h.textContent="Weiteres";c.appendChild(h);
+    extra.forEach(t=>c.appendChild(ablRow(t,t)));
+    box.appendChild(c);
+  }
 }
 const DP_SLOTS=["Diese Woche","Nächste Woche"];
 let dpDays={}, dpCur=null;
@@ -1705,7 +1793,7 @@ function show(v){
   window.scrollTo(0,0);
   if(v==="start")renderStart();
   if(v==="anleitung")renderList2("anleitung");
-  if(v==="ablaeufe")renderList2("plan");
+  if(v==="ablaeufe"){renderAblaeufe();renderList2("plan");}
   if(v==="dienstplan"){dpCur=iso(new Date());renderDienstTag();renderDienstplan();}
 }
 function renderAll(){renderTag();if(!$("v-saison").classList.contains("hide"))renderSaison();
