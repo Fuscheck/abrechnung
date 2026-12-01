@@ -237,6 +237,22 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .dprow b{flex:1;font-weight:600}
 .dpfrei{font-size:13px;color:var(--dim);padding:8px 2px 0}
 .dpempty{font-size:14px;color:var(--dim);padding:6px 2px}
+.abldienst{font-size:13px;color:var(--dim);margin:-6px 2px 14px}
+.ablph{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  font-weight:700;margin:16px 2px 7px}
+.ablcard{padding:4px 12px}
+.abltask{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.abltask:last-child{border-bottom:none}
+.abln{flex:0 0 20px;font-size:12px;font-weight:700;color:var(--dim);text-align:right;padding-top:2px}
+.abltx{flex:1;min-width:0}
+.abltx b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
+.abltx ul{margin:6px 0 0;padding-left:16px;color:var(--txt);opacity:.82;font-size:13.5px}
+.abltx li{margin:3px 0}
+.ablnote{display:block;font-size:12.5px;color:var(--dim);margin-top:6px;font-style:italic;line-height:1.4}
+.ablchips{margin-top:7px}
+.ablchip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;
+  border:1px solid var(--line);background:var(--card2);color:var(--dim);margin:0 6px 0 0;font-weight:600}
+.ablchip.rol{border-color:var(--acc);color:var(--acc)}
 .ablsub{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
   font-weight:650;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .ablsub:first-child{margin-top:0;padding-top:0;border-top:none}
@@ -351,6 +367,8 @@ nav button{position:relative}
     <div class="card"><div id="list-plan"></div><div class="note" id="empty-plan"></div></div>
     <button class="btn acc hide adminonly" data-new="plan" style="width:100%">+ Neuer Ablauf</button>
   </section>
+
+  <section id="v-abldoc" class="hide"><div id="abldoc"></div></section>
 
   <section id="v-dienstplan" class="hide">
     <h1>Dienstplan</h1>
@@ -743,7 +761,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-01 23:55";
+const APP_VERSION="2026-12-02 01:00";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1270,37 +1288,217 @@ function infoRow(it){
   d.onclick=()=>openInfo(it,null);
   return d;
 }
+
+/* ---------- Abläufe: Inhalte aus den Checklisten ---------- */
+const T=(t,o)=>Object.assign({t:t},o||{});
+/* wiederkehrende Aufgaben */
+const A_AUFSPERREN=T("Aufsperren, Licht und Musik an, Kerze im Buffet anzünden",
+  {n:"Die Frühstücksdame macht die Musik und die Lichter an und zündet die Kerze im Buffet an. Der Oberkellner sperrt die Tür auf.",
+   c:["07:30 · Winter Sa 07:00 · Sommer So 07:00"]});
+const A_MENUE=T("Tagesmenüangebote durchlesen und bei Unklarheiten nachfragen");
+const A_STATION_M=T("Station kontrollieren",{s:[
+  "Sind alle Tische mit Allergien im Bonbuch eingetragen?",
+  "Sind die Anreisen eingetragen?",
+  "Steht auf der Station ein Anlass an – Geburtstag, Jubiläum?"]});
+const A_FRUEHSERVICE=T("Ablauf beim Frühstücksservice",{s:[
+  "Warme Getränke anbieten und servieren",
+  "Immer hilfsbereit beim Gast",
+  "Wenn Gäste aufstehen: Tisch so schnell wie möglich abräumen",
+  "Zucker auffüllen, Zuckermenage sauber machen und verräumen",
+  "Frühstücksgläser ausspülen und in den Spülkorb, bei vollem Korb gleich spülen",
+  "Bei Zeit Gläser ins Frühstücksbuffet bringen",
+  "Brotkörbchen in der Küche ausleeren, feucht abwischen, frische Serviette einlegen, zurück ins Buffet",
+  "Menü mit dem Gast besprechen und das Abendessen aufnehmen – eventuell ein Gericht aus der Alternativliste anbieten"],
+  n:"Jeder ist selbst für seine Station verantwortlich."});
+const A_AUFLEGER=T("Aufleger nach und nach wechseln; untere Tischdecke nur Mi und Sa",
+  {n:"Aufleger = obere Decke, nach jedem Service. Bitte nicht alle auf einmal runternehmen."});
+const A_EINDECKEN=T("Fürs Abendessen eindecken",{s:[
+  "Mit der Vorlagekarte eindecken","Besteck gerade ausrichten",
+  "Wenn jemand gegenüber sitzt: perfekt in einer Linie",
+  "Salz und Pfeffer in eine Richtung",
+  "Alle Menagen und alle Karten überall möglichst gleich ausrichten"]});
+const A_BESTECK=T("Besteck bei den Kollegen im Saal verteilen und alle Besteckbehälter wegräumen",
+  {n:"Sobald die eigenen Tische eingedeckt sind. Wer als Letzter aus dem Saal geht, füllt in der Küche das Besteck fürs Eindecken nach und richtet die Besteckstation im Restaurant her."});
+const A_BAENKE=T("Bänke abwischen, Kissen herrichten, Stühle in einer Linie an die Tischbeine stellen");
+const A_HELFEN=T("Wenn eine Station früher fertig ist, den anderen Kollegen helfen");
+const A_ABSTAUBEN=T("Wenn alle fertig sind: Speisesaal gründlich abstauben, danach Servietten falten");
+const A_SONDER=T("Sonderdienst bis 12:00",{s:[
+  "Teller für die Suppen einblättern",
+  "Im Barbereich bleiben, damit jemand für die Gäste da ist",
+  "Ketchup und Mayonnaise auffüllen",
+  "Auffüllen: Messer, Gabel, Löffel, Dessertbesteck, Servietten"],
+  n:"Der Chef de Rang hat den Schlüssel und bleibt im Barbereich.",
+  c:["11:30–12:00"],r:"Chef de Rang"});
+/* Abend */
+const B_BESPRECHUNG=T("Dienstbesprechung im Saal vor dem Käsebuffet",
+  {n:"Täglich, geleitet vom Oberkellner.",c:["18:00"]});
+const B_STATION=T("Station kontrollieren",{s:[
+  "Gläser: sind die richtigen Gläser eingedeckt? Hat ein Gast noch eine Flasche von gestern – stehen die passenden Gläser dazu?",
+  "Wenn genug Platz ist, die Flasche auf den Tisch stellen, sonst auf das kleine Gueridon neben dem Tisch",
+  "Bons durchgehen: wer hat eine Allergie oder Unverträglichkeit, und welche Sonderbestellungen gibt es?",
+  "Mise en place der Station kontrollieren",
+  "Menü für den nächsten Tag vorbereiten"]});
+const B_BEGRUESSEN=T("Gäste im Eingangsbereich begrüßen",
+  {n:"Sobald die Tür in den Saal geöffnet wird, stehen alle Chef de Rang im Eingangsbereich."});
+const B_ANREISE=T("Neu anreisende Gäste zum Tisch begleiten",{s:[
+  "Nach dem Namen fragen und den Gast damit ansprechen – das macht den Empfang persönlich",
+  "Salatbuffet und Käsebuffet zeigen und erklären",
+  "Zum Tisch begleiten, Menü und Weinkarte erklären"],
+  n:"Petra, Werner oder der Oberkellner begleiten. Ist niemand da, übernimmt es, wer gerade da ist – die Gäste nie stehen lassen."});
+const B_BETREUUNG=T("Aktive Gästebetreuung, Getränkeservice, Weine fleißig nachschenken");
+const B_COMMI=T("Kommunikation mit dem Commi, aktive Zusammenarbeit beim Tragen und Debarassieren");
+const B_DEBA=T("Nach dem Gehen der Gäste den Tisch debarassieren",{s:[
+  "Weine abräumen","Obere Tischdecke wechseln",
+  "Untere Tischdecke nur wechseln, wenn sie schmutzig oder nass ist",
+  "Menü für den nächsten Tag tauschen"]});
+const B_FERTIG=T("Fertige Tische kontrollieren: alles richtig gebucht, nichts fehlt – besonders die Weine",
+  {s:["Rechnung auslassen","In der Rechnungsmappe mit einem Stift auf den Tisch stellen"]});
+const B_EINDECKEN=T("Mit dem Eindecken fürs Frühstück beginnen",{s:[
+  "Servietten → Gabel → Messer → Unterteller → Tassen → Löffel → Zucker → Abfall → Becher und Kerze tauschen"],
+  n:"Erst ab 22:00 Uhr oder auf Ansage des Oberkellners. Jede Person ist für einen Artikel verantwortlich, in dieser Reihenfolge.",
+  c:["ab 22:00"]});
+
+const ABL_DOC={
+ "morgen:I":{titel:"Station I",dienst:"Frühdienst",phasen:[
+   {ph:"Vorbereitung",tasks:[A_AUFSPERREN,A_MENUE,A_STATION_M]},
+   {ph:"Service",tasks:[A_FRUEHSERVICE,A_AUFLEGER,A_EINDECKEN,A_BESTECK,
+     T("Saugen: alle Stuben inklusive Eingang und Personalbereich",
+       {n:"Station I saugt und wischt, Station II verteilt die Gläser, Station III deckt die Servietten ein und schreibt den Essensstand.",c:["täglich"]}),
+     T("Boden wischen",{c:["Di, Do und Sa"]}),
+     A_BAENKE,A_HELFEN,A_ABSTAUBEN]},
+   {ph:"Besonderheit",tasks:[A_SONDER]}]},
+ "morgen:II":{titel:"Station II",dienst:"Frühdienst",phasen:[
+   {ph:"Vorbereitung",tasks:[A_AUFSPERREN,A_MENUE,A_STATION_M]},
+   {ph:"Service",tasks:[A_FRUEHSERVICE,A_AUFLEGER,A_EINDECKEN,A_BESTECK,
+     T("Gläser verteilen",{s:["Wasserglas immer","Rot- oder Weißweinglas laut Weinliste"],
+       n:"Station I saugt und wischt, Station II verteilt die Gläser, Station III deckt die Servietten ein und schreibt den Essensstand."}),
+     A_BAENKE,A_HELFEN,A_ABSTAUBEN]},
+   {ph:"Besonderheit",tasks:[A_SONDER,
+     T("Terrassen-Mise-en-place vorbereiten",{s:["Besteckstation","Mittagskarte","Kinderkarte",
+       "Dessert- und Eiskarte","Frühstücksservietten","Stoß Dessertteller"],
+       n:"Ab März, wenn die Terrasse aufmacht. Dann richtet Station II zusätzlich die Besteckstation her."})]}]},
+ "morgen:III":{titel:"Station III",dienst:"Frühdienst",phasen:[
+   {ph:"Vorbereitung",tasks:[A_AUFSPERREN,A_MENUE,A_STATION_M]},
+   {ph:"Service",tasks:[A_FRUEHSERVICE,A_AUFLEGER,A_EINDECKEN,A_BESTECK,
+     T("Servietten eindecken",
+       {n:"Station I saugt und wischt, Station II verteilt die Gläser, Station III deckt die Servietten ein und schreibt den Essensstand."}),
+     T("Essensstand für die Küche schreiben"),
+     A_BAENKE,A_HELFEN,A_ABSTAUBEN]},
+   {ph:"Besonderheit",tasks:[A_SONDER]}]},
+ "morgen:R":{titel:"Restaurant",dienst:"Frühdienst",phasen:[
+   {ph:"Vorbereitung",tasks:[
+     T("Aufsperren, Licht und Musik an, Kerze im Buffet anzünden",
+       {n:"Die Frühstücksdame macht die Musik und die Lichter an und zündet die Kerze im Buffet an. Der Oberkellner sperrt die Tür auf. Lichter auf Tagesbetrieb 1 – wenn es nicht passt, selbst umschalten.",
+        c:["07:30 · Winter Sa 07:00 · Sommer So 07:00"]}),
+     T("Runterstuhlen",{s:["TV-Lounge","Zirbenstube"],
+       n:"Gleich beim Ankommen in der Früh. Stühle herunternehmen und gerade richten."}),
+     A_MENUE,A_STATION_M,
+     T("Kerzen wechseln",{s:["Restaurant","Panorama Lounge","TV-Lounge","Zirbenstube"],
+       n:"Vier Räume, nicht nur das Restaurant – wird am häufigsten vergessen."})]},
+   {ph:"Vorbereitung Bar",tasks:[
+     T("Cafe-Station an der Bar auffüllen",{s:["Kaffee","Tee","Milch","Zucker","Kekse"]}),
+     T("Cocktail-Station auffüllen",{s:["Sahne","Eiswürfel","Crasheis","Obst für die Cocktails"]}),
+     T("Aus der Küche holen und an der Bar verräumen",{s:["Tassen","Untertassen","Metallkännchen",
+       "Silberne Tabletts (Kaffee)","Löffel für Espresso, Kaffee und Latte",
+       "Die drei Behälter mit dem Retour-Sortiment von Kaffee und Tee zurück an die Bar bringen und sortieren"]}),
+     T("Gläser aus dem Backoffice an die Bar bringen"),
+     T("Zündhölzer bei Zigarettenautomaten auffüllen")]},
+   {ph:"Service",tasks:[A_FRUEHSERVICE,
+     T("Anreisende und à-la-carte-Gäste platzieren und bedienen; Halle, Lounge und Bar öfters durchschauen",
+       {n:"Gäste in Halle, Lounge und Bar werden sonst übersehen."}),
+     A_AUFLEGER,
+     T("Menagen, Kerzen und Deko gerade ausrichten"),
+     A_BAENKE,
+     T("An Sonn- und Feiertagen nach dem Frühstück für den à-la-carte-Mittag festlich eindecken",
+       {n:"Unter der Woche wird mittags erst eingedeckt, wenn der Gast kommt.",c:["So"]})]},
+   {ph:"Abschluss",tasks:[
+     T("Täglich saugen, wischen nur am Dienstag, Donnerstag und Samstag",
+       {n:"An den anderen Tagen nach dem Saugen die Stühle hochstellen und dem Zimmermädchen Bescheid geben – es wischt dann nur noch den Boden. Die Stühle werden im Restaurant vor dem Wischen jeden Tag hochgestellt. War auch in der Panorama Lounge oder in der Zirbenstube Frühstück, wird dort ebenso gesaugt und gewischt."}),
+     T("Weinraum kontrollieren und aufräumen",{s:["Leere Flaschen, Korken und Krüge wegräumen","Tischdecke bei Bedarf wechseln"]})]},
+   {ph:"Besonderheit",tasks:[A_SONDER]}]},
+
+ "abend:I":{titel:"Station I · Chef de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[B_BESPRECHUNG,
+     T("Kerzen im Saal anzünden",
+       {n:"Station II bereitet die Weinempfehlung vor, Station III richtet Mittwoch und Samstag die Gedecke an."}),
+     B_STATION]},
+   {ph:"Service",tasks:[B_BEGRUESSEN,B_ANREISE,B_BETREUUNG,B_COMMI,B_DEBA,B_FERTIG,A_BAENKE]},
+   {ph:"Abschluss",tasks:[B_EINDECKEN,T("Personaltisch aufräumen und abwischen")]}]},
+ "abend:II":{titel:"Station II · Chef de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[B_BESPRECHUNG,
+     T("Weinempfehlung-Station: Weine von den Vortagen verteilen und die Weinempfehlung komplettieren",
+       {n:"Station I zündet die Kerzen im Saal an, Station III richtet Mittwoch und Samstag die Gedecke an."}),
+     B_STATION]},
+   {ph:"Service",tasks:[B_BEGRUESSEN,B_ANREISE,B_BETREUUNG,B_COMMI,B_DEBA,B_FERTIG,A_BAENKE]},
+   {ph:"Abschluss",tasks:[B_EINDECKEN,
+     T("Die Körbe runtertragen und leer wieder zurückbringen",
+       {n:"Station I räumt den Personaltisch auf, Station III macht die Kaffeestation in der Küche."})]}]},
+ "abend:III":{titel:"Station III · Chef de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[B_BESPRECHUNG,
+     T("Bei den Vorbereitungsarbeiten helfen",
+       {n:"Dort helfen, wo es nötig ist, oder das übernehmen, was bei der Dienstbesprechung zugeteilt wurde."}),
+     T("Mittwoch und Samstag: Gedecke verteilen und den Aufstrich mit Brötchen anrichten, die Teller zusammen mit dem Commi verteilen",
+       {n:"An allen anderen Tagen bei den Vorbereitungsarbeiten helfen. Station I zündet die Kerzen im Saal an, Station II bereitet die Weinempfehlung vor. Das Brot verteilt der Commi."}),
+     B_STATION]},
+   {ph:"Service",tasks:[B_BEGRUESSEN,B_ANREISE,B_BETREUUNG,B_COMMI,B_DEBA,B_FERTIG,A_BAENKE]},
+   {ph:"Abschluss",tasks:[B_EINDECKEN,
+     T("Kaffeestation in der Küche",{s:["Gemahlenen Kaffee in beide Behälter der Filterkaffeemaschine nachfüllen",
+       "Milch vorbereiten","Kännchen bereitstellen und ein Geschirrtuch darunterlegen"],
+       n:"Station I räumt den Personaltisch auf, Station II trägt die Körbe runter."})]}]},
+ "abend:R":{titel:"Restaurant · Chef de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[B_BESPRECHUNG,
+     T("Aktive Unterstützung an der Bar",{n:"Helfen, wo an der Bar gerade etwas gebraucht wird."}),
+     B_STATION,
+     T("Beim Serviettenfalten für den nächsten Tag helfen")]},
+   {ph:"Service",tasks:[
+     T("Sobald das Abendessen startet, im Restaurantbereich bleiben",
+       {n:"Die Gäste dort begrüßen, platzieren und betreuen."}),
+     B_ANREISE,B_BETREUUNG,B_COMMI,B_DEBA,B_FERTIG,
+     T("Bänke abwischen, Kissen herrichten, Stühle in eine Linie stellen")]},
+   {ph:"Abschluss",tasks:[B_EINDECKEN,
+     T("Kaffeemaschine an der Bar sauber machen",{s:[
+       "Maschine reinigen und anschließend durchlaufen lassen",
+       "Alle Siebträger und beide Milchschäumer gründlich reinigen",
+       "Abtropfblech mit Gitter herausnehmen, waschen, trocknen und zurücklegen",
+       "Die ganze Maschine außen putzen",
+       "Milchkännchen ausspülen und in der Küche zum Abwasch stellen",
+       "Arbeitsflächen reinigen und alles aufgeräumt hinterlassen"]}),
+     T("Schank an der Bar sauber machen",{s:["Mit dem Schwamm alles gründlich sauber machen",
+       "Abfluss mit der langen Bürste reinigen","Alles trocken nachwischen"]})]}]}
+};
 const ABL_BLOECKE=[
  {key:"frueh",titel:"Morgen",gruppen:[
-   {sub:"F\u00fcr alle",rows:[
-     ["Morgen \u00b7 Station I","Station I"],
-     ["Morgen \u00b7 Station II","Station II"],
-     ["Morgen \u00b7 Station III","Station III"],
-     ["Morgen \u00b7 Restaurant","Restaurant"]]}]},
+   {sub:"F\u00fcr alle",rows:[["morgen:I","Station I"],["morgen:II","Station II"],
+     ["morgen:III","Station III"],["morgen:R","Restaurant"]]}]},
  {key:"mittag",titel:"Mittag",gruppen:[
-   {sub:"F\u00fcr alle",rows:[
-     ["Mittag \u00b7 Station I","Station I"],
-     ["Mittag \u00b7 Station II","Station II"],
-     ["Mittag \u00b7 Station III","Station III"],
-     ["Mittag \u00b7 Restaurant","Restaurant"]]}]},
+   {sub:"F\u00fcr alle",rows:[["mittag:I","Station I"],["mittag:II","Station II"],
+     ["mittag:III","Station III"],["mittag:R","Restaurant"]]}]},
  {key:"abend",titel:"Abend",gruppen:[
-   {sub:"Chef de Rang",rows:[
-     ["Abend Chef \u00b7 Station I","Station I"],
-     ["Abend Chef \u00b7 Station II","Station II"],
-     ["Abend Chef \u00b7 Station III","Station III"],
-     ["Abend Chef \u00b7 Restaurant","Restaurant"]]},
-   {sub:"Commi de Rang",rows:[
-     ["Abend Commi \u00b7 Station I","Station I"],
-     ["Abend Commi \u00b7 Station II","Station II"],
-     ["Abend Commi \u00b7 Station III","Station III"],
-     ["Abend Commi \u00b7 Restaurant","Restaurant"]]}]}
+   {sub:"Chef de Rang",rows:[["abend:I","Station I"],["abend:II","Station II"],
+     ["abend:III","Station III"],["abend:R","Restaurant"]]},
+   {sub:"Commi de Rang",rows:[["abendc:I","Station I"],["abendc:II","Station II"],
+     ["abendc:III","Station III"],["abendc:R","Restaurant"]]}]}
 ];
 const ABL_EXTRA=["Weinliste Saal","Weinliste Restaurant","Veranstaltung Vorlage"];
 function ablFind(t){return infos.find(i=>i.kind==="plan"&&i.title===t);}
-function ablRow(slot,label){
+function ablRow(key,label){
+  const doc=ABL_DOC[key];
+  const d=document.createElement("div");d.className="ablrow"+(doc?"":" zu");
+  const b=document.createElement("b");b.textContent=label;d.appendChild(b);
+  if(doc){
+    const pf=document.createElement("span");pf.className="pf";
+    pf.textContent=doc.phasen.reduce((n,p)=>n+p.tasks.length,0)+" Punkte";d.appendChild(pf);
+    const ch=document.createElement("span");ch.className="ch";ch.textContent="\u203a";d.appendChild(ch);
+    d.onclick=()=>openAbl(key);
+  }else{
+    const t=document.createElement("span");t.className="bau2";t.textContent="IN ARBEIT";d.appendChild(t);
+  }
+  return d;
+}
+function ablDatei(slot){
   const it=ablFind(slot);
   const d=document.createElement("div");d.className="ablrow"+(it?"":" zu");
-  const b=document.createElement("b");b.textContent=label;d.appendChild(b);
+  const b=document.createElement("b");b.textContent=slot;d.appendChild(b);
   if(it){
     if(isNew(it)){const n=document.createElement("em");n.className="neu";n.textContent="NEU";b.appendChild(n);}
     const pf=document.createElement("span");pf.className="pf";
@@ -1317,6 +1515,40 @@ function ablRow(slot,label){
   }
   return d;
 }
+function openAbl(key){
+  const doc=ABL_DOC[key];if(!doc)return;
+  const box=$("abldoc");box.innerHTML="";
+  const h=document.createElement("h1");h.textContent=doc.titel;box.appendChild(h);
+  const sub=document.createElement("div");sub.className="abldienst";
+  sub.textContent=doc.dienst+" \u00b7 "+doc.phasen.reduce((n,p)=>n+p.tasks.length,0)+" Punkte";
+  box.appendChild(sub);
+  let nr=0;
+  doc.phasen.forEach(ph=>{
+    const t=document.createElement("div");t.className="ablph";t.textContent=ph.ph;box.appendChild(t);
+    const c=document.createElement("div");c.className="card ablcard";
+    ph.tasks.forEach(x=>{
+      nr++;
+      const w=document.createElement("div");w.className="abltask";
+      const n=document.createElement("span");n.className="abln";n.textContent=nr;
+      const tx=document.createElement("div");tx.className="abltx";
+      const b=document.createElement("b");b.textContent=x.t;tx.appendChild(b);
+      if(x.s&&x.s.length){const ul=document.createElement("ul");
+        x.s.forEach(y=>{const li=document.createElement("li");li.textContent=y;ul.appendChild(li);});
+        tx.appendChild(ul);}
+      if(x.n){const e=document.createElement("span");e.className="ablnote";e.textContent=x.n;tx.appendChild(e);}
+      if(x.c||x.r){const z=document.createElement("div");z.className="ablchips";
+        (x.c||[]).forEach(cc=>{const q=document.createElement("span");q.className="ablchip";q.textContent=cc;z.appendChild(q);});
+        if(x.r){const q=document.createElement("span");q.className="ablchip rol";q.textContent=x.r;z.appendChild(q);}
+        tx.appendChild(z);}
+      w.append(n,tx);c.appendChild(w);
+    });
+    box.appendChild(c);
+  });
+  show("abldoc");
+  backBar(()=>{const bb=$("backbar");if(bb)bb.remove();
+    document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
+    show("ablaeufe");});
+}
 function renderAblaeufe(){
   const box=$("ablBloecke");if(!box)return;box.innerHTML="";
   ABL_BLOECKE.forEach(bl=>{
@@ -1327,7 +1559,7 @@ function renderAblaeufe(){
     c.appendChild(h);
     bl.gruppen.forEach(g=>{
       const t=document.createElement("div");t.className="ablsub";t.textContent=g.sub;c.appendChild(t);
-      g.rows.forEach(([slot,label])=>c.appendChild(ablRow(slot,label)));
+      g.rows.forEach(([k,label])=>c.appendChild(ablRow(k,label)));
     });
     box.appendChild(c);
   });
@@ -1335,7 +1567,7 @@ function renderAblaeufe(){
   if(extra.length){
     const c=document.createElement("div");c.className="dpblock";
     const h=document.createElement("h3");h.textContent="Weiteres";c.appendChild(h);
-    extra.forEach(t=>c.appendChild(ablRow(t,t)));
+    extra.forEach(t=>c.appendChild(ablDatei(t)));
     box.appendChild(c);
   }
 }
@@ -1778,7 +2010,7 @@ async function delInfo(){
 /* ---------- Navigation ---------- */
 const ABR=["tag","saison","bericht","scheine"];
 function show(v){
-  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","dienstplan","dpimport","form","mehr"].forEach(x=>{
+  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","form","mehr"].forEach(x=>{
     $("v-"+x).classList.toggle("hide",x!==v);
   });
   document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
