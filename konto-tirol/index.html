@@ -590,6 +590,11 @@ nav button{position:relative}
       <div class="note">Eingeschaltet erscheinen Hochladen, Ersetzen, Bearbeiten und das Einlesen des Dienstplans. Gilt nur auf diesem Gerät.</div>
     </div>
     <div class="card">
+      <h2>Startbildschirm</h2>
+      <div id="startChips"></div>
+      <div class="note">Womit die App nach dem Öffnen beginnt. Gilt nur auf diesem Gerät.</div>
+    </div>
+    <div class="card">
       <h2>Design</h2>
       <label>Farben</label>
       <div id="themeChips"></div>
@@ -724,7 +729,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-11-30 16:15";
+const APP_VERSION="2026-12-01 15:30";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -804,7 +809,7 @@ async function startSession(session){
   try{await pullAll();}catch(e){setSync("offline – lokale Daten");}
   await loadInfos();
   await loadDienst();
-  show("start");
+  show(savedStart());
   flush();
 }
 async function logout(){
@@ -1712,6 +1717,23 @@ const THEMES=[{id:"dark",name:"Standard",sw:"#4493f8"},{id:"rose",name:"Rosé he
   {id:"plum",name:"Plum dunkel",sw:"#E07BB8"},{id:"blau",name:"Blau hell",sw:"#2F72D8"}];
 const TMC={dark:"#0d1117",rose:"#FFF6F8",plum:"#17111E",blau:"#F1F6FD"};
 const THKEY=LS+":theme";
+const STARTS=[{id:"start",name:"Hauptmen\u00fc"},{id:"tag",name:"Abrechnung"},
+  {id:"dienstplan",name:"Dienstplan"},{id:"ablaeufe",name:"Abl\u00e4ufe"},{id:"anleitung",name:"Anleitung"}];
+const SVKEY=LS+":startview";
+function savedStart(){try{const v=localStorage.getItem(SVKEY);
+  return STARTS.some(x=>x.id===v)?v:"start";}catch(e){return "start"}}
+function setStart(v){try{localStorage.setItem(SVKEY,v);}catch(e){}}
+function renderStartChips(){
+  const w=$("startChips");if(!w)return;w.innerHTML="";
+  const akt=savedStart();
+  STARTS.forEach(t=>{
+    const b=document.createElement("button");b.type="button";
+    b.className="themechip"+(akt===t.id?" on":"");
+    b.textContent=t.name;
+    b.onclick=()=>{setStart(t.id);renderStartChips();};
+    w.appendChild(b);
+  });
+}
 const ICONSETS=[{id:"b",name:"Vollfläche"},{id:"c",name:"Getönt"},{id:"a",name:"Frei"}];
 const ICKEY=LS+":icons";
 function savedIcons(){try{const v=localStorage.getItem(ICKEY);return ICONSETS.some(x=>x.id===v)?v:"b"}catch(e){return "b"}}
@@ -1784,7 +1806,7 @@ function renderSettings(){
   $("set-send").value=cfg.send||"";
   $("verline").textContent="Version "+APP_VERSION;
   $("set-count").textContent=Object.keys(days).filter(k=>hasData(days[k])).length;
-  applyCfg();renderThemes();renderIconChips();renderAdminChip();
+  applyCfg();renderThemes();renderIconChips();renderAdminChip();renderStartChips();
 }
 function bindSettings(){
   const upd=(id,key)=>{$(id).onchange=()=>{cfg[key]=$(id).value;saveLocal();applyCfg();
