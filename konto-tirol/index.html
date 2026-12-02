@@ -253,6 +253,26 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .ablchip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;
   border:1px solid var(--line);background:var(--card2);color:var(--dim);margin:0 6px 0 0;font-weight:600}
 .ablchip.rol{border-color:var(--acc);color:var(--acc)}
+.ablacc{width:100%;display:flex;align-items:center;gap:11px;padding:15px 14px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:16.5px;
+  font-weight:650;margin-bottom:10px;cursor:pointer;text-align:left}
+.ablacc b{flex:1;font-weight:650}
+.ablacc .aic svg{width:21px;height:21px;display:block;fill:none;stroke:var(--acc);
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ablacc .ach{color:var(--dim);font-size:19px;line-height:1;transition:transform .15s}
+.ablacc.auf{border-color:var(--acc)}
+.ablacc.auf .ach{transform:rotate(180deg)}
+.ablgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+.ablkachel{grid-column:span 1;display:flex;flex-direction:column;gap:5px;align-items:flex-start;
+  padding:14px 13px;border-radius:14px;border:1px solid var(--line);background:var(--card2);
+  color:var(--txt);font:inherit;text-align:left;cursor:pointer;min-height:62px;justify-content:center}
+.ablkachel.voll{grid-column:1 / -1}
+.ablkachel b{font-size:15px;font-weight:650}
+.ablkachel .kp{font-size:12px;color:var(--dim)}
+.ablkachel.rolle{align-items:center;justify-content:center;min-height:54px}
+.ablkachel.rolle.an{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.ablkachel.zu{cursor:default}
+.ablkachel.zu b{text-decoration:line-through;opacity:.45;font-weight:500}
 .ablsub{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
   font-weight:650;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .ablsub:first-child{margin-top:0;padding-top:0;border-top:none}
@@ -761,7 +781,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 01:00";
+const APP_VERSION="2026-12-02 01:30";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1245,8 +1265,7 @@ function renderStart(){
     : (dp.length?("KW "+kw(today)+(cur?" · Datei da":"")):"Noch kein Plan"), nDp);
 
   const abl=infos.filter(i=>i.kind==="plan");
-  setTile("t-abl", abl.length===1?abl[0].title:(abl.length?abl.length+" Einträge":"Noch leer"),
-    abl.filter(isNew).length);
+  setTile("t-abl","Morgen · Mittag · Abend",abl.filter(isNew).length);
 
   const anl=infos.filter(i=>i.kind==="anleitung");
   setTile("t-anl", anl.length===1?anl[0].title:(anl.length?anl.length+" Anleitungen":"Noch leer"),
@@ -1272,7 +1291,7 @@ function renderList2(kind){
   let list=infos.filter(i=>i.kind===kind);
   if(kind==="plan"){
     const bekannt=new Set(ABL_EXTRA);
-    ABL_BLOECKE.forEach(b=>b.gruppen.forEach(g=>g.rows.forEach(r=>bekannt.add(r[0]))));
+
     list=list.filter(i=>!bekannt.has(i.title));
   }
   list.forEach(it=>box.appendChild(infoRow(it)));
@@ -1466,19 +1485,22 @@ const ABL_DOC={
      T("Schank an der Bar sauber machen",{s:["Mit dem Schwamm alles gründlich sauber machen",
        "Abfluss mit der langen Bürste reinigen","Alles trocken nachwischen"]})]}]}
 };
-const ABL_BLOECKE=[
- {key:"frueh",titel:"Morgen",gruppen:[
-   {sub:"F\u00fcr alle",rows:[["morgen:I","Station I"],["morgen:II","Station II"],
-     ["morgen:III","Station III"],["morgen:R","Restaurant"]]}]},
- {key:"mittag",titel:"Mittag",gruppen:[
-   {sub:"F\u00fcr alle",rows:[["mittag:I","Station I"],["mittag:II","Station II"],
-     ["mittag:III","Station III"],["mittag:R","Restaurant"]]}]},
+const ABL_NAV=[
+ {key:"frueh",titel:"Morgen",items:[
+   {w:1,l:"Fr\u00fchst\u00fccksbuffet"},
+   {l:"Station I",d:"morgen:I"},{l:"Station II",d:"morgen:II"},
+   {l:"Station III",d:"morgen:III"},{l:"Restaurant",d:"morgen:R"},
+   {w:1,l:"Backoffice"}]},
+ {key:"mittag",titel:"Mittag",items:[
+   {w:1,l:"Mittagsdienst"},
+   {l:"A la Carte"},{l:"Bar"},
+   {w:1,l:"Salatbuffet"}]},
  {key:"abend",titel:"Abend",gruppen:[
-   {sub:"Chef de Rang",rows:[["abend:I","Station I"],["abend:II","Station II"],
-     ["abend:III","Station III"],["abend:R","Restaurant"]]},
-   {sub:"Commi de Rang",rows:[["abendc:I","Station I"],["abendc:II","Station II"],
-     ["abendc:III","Station III"],["abendc:R","Restaurant"]]}]}
+   {l:"Chef de Rang",items:[{l:"Station I",d:"abend:I"},{l:"Station II",d:"abend:II"},
+     {l:"Station III",d:"abend:III"},{l:"Restaurant",d:"abend:R"}]},
+   {l:"Commi de Rang",items:[{l:"Station I"},{l:"Station II"},{l:"Station III"},{l:"Restaurant"}]}]}
 ];
+let ablOffen=null, ablGruppe=null;
 const ABL_EXTRA=["Weinliste Saal","Weinliste Restaurant","Veranstaltung Vorlage"];
 function ablFind(t){return infos.find(i=>i.kind==="plan"&&i.title===t);}
 function ablRow(key,label){
@@ -1549,19 +1571,52 @@ function openAbl(key){
     document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
     show("ablaeufe");});
 }
+function ablKachel(it){
+  const b=document.createElement("button");b.type="button";
+  b.className="ablkachel"+(it.w===1?" voll":"")+(it.d?"":" zu");
+  const t=document.createElement("b");t.textContent=it.l;b.appendChild(t);
+  if(it.d){
+    const n=document.createElement("span");n.className="kp";
+    n.textContent=ABL_DOC[it.d].phasen.reduce((a,p)=>a+p.tasks.length,0)+" Punkte";
+    b.appendChild(n);
+    b.onclick=()=>openAbl(it.d);
+  }else{
+    const n=document.createElement("span");n.className="bau2";n.textContent="IN ARBEIT";b.appendChild(n);
+  }
+  return b;
+}
+function ablGitter(items){
+  const g=document.createElement("div");g.className="ablgrid";
+  items.forEach(it=>g.appendChild(ablKachel(it)));
+  return g;
+}
 function renderAblaeufe(){
   const box=$("ablBloecke");if(!box)return;box.innerHTML="";
-  ABL_BLOECKE.forEach(bl=>{
-    const c=document.createElement("div");c.className="dpblock";
-    const h=document.createElement("h3");
-    const ic=document.createElement("span");ic.innerHTML=DPICON[bl.key];h.appendChild(ic.firstChild);
-    h.appendChild(document.createTextNode(bl.titel));
-    c.appendChild(h);
-    bl.gruppen.forEach(g=>{
-      const t=document.createElement("div");t.className="ablsub";t.textContent=g.sub;c.appendChild(t);
-      g.rows.forEach(([k,label])=>c.appendChild(ablRow(k,label)));
-    });
-    box.appendChild(c);
+  ABL_NAV.forEach(bl=>{
+    const auf=ablOffen===bl.key;
+    const b=document.createElement("button");b.type="button";
+    b.className="ablacc"+(auf?" auf":"");
+    const ic=document.createElement("span");ic.className="aic";ic.innerHTML=DPICON[bl.key];
+    const t=document.createElement("b");t.textContent=bl.titel;
+    const ch=document.createElement("span");ch.className="ach";ch.textContent="\u2304";
+    b.append(ic,t,ch);
+    b.onclick=()=>{ablOffen=auf?null:bl.key;ablGruppe=null;renderAblaeufe();};
+    box.appendChild(b);
+    if(!auf)return;
+    if(bl.items)box.appendChild(ablGitter(bl.items));
+    if(bl.gruppen){
+      const g=document.createElement("div");g.className="ablgrid";
+      bl.gruppen.forEach(gr=>{
+        const k=document.createElement("button");k.type="button";
+        k.className="ablkachel rolle"+(ablGruppe===gr.l?" an":"");
+        const t2=document.createElement("b");t2.textContent=gr.l;k.appendChild(t2);
+        k.onclick=()=>{ablGruppe=ablGruppe===gr.l?null:gr.l;renderAblaeufe();};
+        g.appendChild(k);
+      });
+      box.appendChild(g);
+      const gr=bl.gruppen.find(x=>x.l===ablGruppe);
+      if(gr)box.appendChild(ablGitter(gr.items));
+    }
   });
   const extra=ABL_EXTRA.filter(t=>ablFind(t)||adminUI());
   if(extra.length){
