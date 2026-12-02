@@ -390,8 +390,6 @@ nav button{position:relative}
   <section id="v-ablaeufe" class="hide">
     <h1>Abläufe</h1>
     <div id="ablBloecke"></div>
-    <div class="card"><div id="list-plan"></div><div class="note" id="empty-plan"></div></div>
-    <button class="btn acc hide adminonly" data-new="plan" style="width:100%">+ Neuer Ablauf</button>
   </section>
 
   <section id="v-abldoc" class="hide"><div id="abldoc"></div></section>
@@ -787,7 +785,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 01:45";
+const APP_VERSION="2026-12-02 02:00";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1884,7 +1882,7 @@ function renderDienstplan(){
   $("empty-checkliste").textContent="";
 }
 function renderInfo(){
-  renderList2("anleitung");renderList2("plan");
+  renderList2("anleitung");
 }
 function closeInfo(it,back){
   const v=$("infoView");
@@ -2085,7 +2083,7 @@ function show(v){
   window.scrollTo(0,0);
   if(v==="start")renderStart();
   if(v==="anleitung")renderList2("anleitung");
-  if(v==="ablaeufe"){renderAblaeufe();renderList2("plan");}
+  if(v==="ablaeufe")renderAblaeufe();
   if(v==="dienstplan"){dpCur=iso(new Date());renderDienstTag();renderDienstplan();}
 }
 function renderAll(){renderTag();if(!$("v-saison").classList.contains("hide"))renderSaison();
