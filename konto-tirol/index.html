@@ -785,7 +785,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 02:00";
+const APP_VERSION="2026-12-02 02:10";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1276,7 +1276,8 @@ function renderStart(){
     anl.filter(isNew).length);
 
   // Ablaeufe und Anleitung sind noch im Bau: fuer alle ausser dem Admin gesperrt
-  [["t-abl"],["t-anl"]].forEach(([id])=>{
+  // Abläufe ist offen, nur Anleitung ist noch im Bau
+  [["t-anl"]].forEach(([id])=>{
     const el=$(id);if(!el)return;
     const t=el.closest(".tile");if(!t)return;
     const bau=!adminUI();
@@ -1287,6 +1288,8 @@ function renderStart(){
     else if(x)x.remove();
   });
 
+  const tAbl=$("t-abl")&&$("t-abl").closest(".tile");
+  if(tAbl){tAbl.classList.remove("bau");const x=tAbl.querySelector(".bautxt");if(x)x.remove();}
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
 }
 function renderList2(kind){
