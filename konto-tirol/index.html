@@ -263,16 +263,22 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .ablacc.auf{border-color:var(--acc)}
 .ablacc.auf .ach{transform:rotate(180deg)}
 .ablgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
-.ablkachel{grid-column:span 1;display:flex;flex-direction:column;gap:5px;align-items:flex-start;
+.ablkachel{grid-column:span 1;display:flex;flex-direction:column;gap:5px;align-items:center;
   padding:14px 13px;border-radius:14px;border:1px solid var(--line);background:var(--card2);
-  color:var(--txt);font:inherit;text-align:left;cursor:pointer;min-height:62px;justify-content:center}
+  color:var(--txt);font:inherit;text-align:center;cursor:pointer;min-height:62px;justify-content:center;
+  position:relative;overflow:hidden;--ang:-21deg}
+.ablkachel.voll{--ang:-8deg}
 .ablkachel.voll{grid-column:1 / -1}
 .ablkachel b{font-size:15px;font-weight:650}
 .ablkachel .kp{font-size:12px;color:var(--dim)}
 .ablkachel.rolle{align-items:center;justify-content:center;min-height:54px}
 .ablkachel.rolle.an{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
 .ablkachel.zu{cursor:default}
-.ablkachel.zu b{text-decoration:line-through;opacity:.45;font-weight:500}
+.ablkachel.zu b{opacity:.45;font-weight:500}
+.ablkachel.zu::after{content:"";position:absolute;left:-12%;right:-12%;top:50%;height:17px;
+  transform:translateY(-50%) rotate(var(--ang));pointer-events:none;
+  background:repeating-linear-gradient(135deg,#F2C200 0 11px,#1b1b1b 11px 22px);
+  box-shadow:0 1px 5px rgba(0,0,0,.4)}
 .ablsub{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
   font-weight:650;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .ablsub:first-child{margin-top:0;padding-top:0;border-top:none}
@@ -781,7 +787,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 01:30";
+const APP_VERSION="2026-12-02 01:45";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1581,7 +1587,6 @@ function ablKachel(it){
     b.appendChild(n);
     b.onclick=()=>openAbl(it.d);
   }else{
-    const n=document.createElement("span");n.className="bau2";n.textContent="IN ARBEIT";b.appendChild(n);
   }
   return b;
 }
