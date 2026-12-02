@@ -785,7 +785,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 02:10";
+const APP_VERSION="2026-12-02 02:20";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -2319,9 +2319,8 @@ document.querySelectorAll("nav button[data-v]").forEach(b=>b.onclick=()=>show(b.
 document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
   const go=b.dataset.go;
   if(b.classList.contains("bau"))return;
-  if(go==="ablaeufe"||go==="anleitung"){
-    const kind=go==="ablaeufe"?"plan":"anleitung";
-    const list=infos.filter(i=>i.kind===kind);
+  if(go==="anleitung"){
+    const list=infos.filter(i=>i.kind==="anleitung");
     if(list.length===1){openInfo(list[0],"start");return;}
   }
   show(go);window.scrollTo(0,0);
