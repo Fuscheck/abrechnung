@@ -410,6 +410,13 @@ nav button{position:relative}
     <div id="dpSlots"></div>
   </section>
 
+  <section id="v-nutzung" class="hide">
+    <h1>Nutzung</h1>
+    <div id="nutzChips" class="chips"></div>
+    <div class="note" id="nutzSum" style="margin:10px 0"></div>
+    <div id="nutzBox"></div>
+  </section>
+
   <section id="v-tag" class="hide">
     <div id="dayHead">
     <div class="datenav">
@@ -646,6 +653,7 @@ nav button{position:relative}
       <h2>Admin</h2>
       <div id="admChips"></div>
       <div class="note">Eingeschaltet erscheinen Hochladen, Ersetzen, Bearbeiten und das Einlesen des Dienstplans. Gilt nur auf diesem Gerät.</div>
+      <button class="btn" id="nutzOpen" style="width:100%;margin-top:10px">Nutzung ansehen</button>
     </div>
     <div class="card">
       <h2>Startbildschirm</h2>
@@ -787,7 +795,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-22 14:20";
+const APP_VERSION="2026-12-22 15:15";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -856,6 +864,20 @@ async function pullAll(){
   saveLocal();renderAll();
   setSync(Object.keys(days).length+" Tage synchronisiert");
 }
+const NUTZ_NAMEN={start:"Start",tag:"Abrechnung",saison:"Saison",bericht:"Bericht",
+  scheine:"Scheine",anleitung:"Anleitung",ablaeufe:"Abl\u00e4ufe",abldoc:"Ablauf gelesen",
+  dienstplan:"Dienstplan",mehr:"Einstellungen"};
+const nutzZuletzt={};
+function logUse(ereignis){
+  if(!sb||!uid)return;
+  const jetzt=Date.now();
+  if(nutzZuletzt[ereignis]&&jetzt-nutzZuletzt[ereignis]<600000)return;
+  nutzZuletzt[ereignis]=jetzt;
+  try{
+    sb.from("nutzung").insert({user_id:uid,email:userMail||null,ereignis:ereignis})
+      .then(()=>{},()=>{});
+  }catch(e){}
+}
 async function startSession(session){
   uid=session.user.id;
   const el=$("splash");
@@ -868,6 +890,7 @@ async function startSession(session){
   await loadInfos();
   await loadDienst();
   show(savedStart());
+  logUse("app");
   flush();
 }
 async function logout(){
@@ -2191,7 +2214,7 @@ async function delInfo(){
 /* ---------- Navigation ---------- */
 const ABR=["tag","saison","bericht","scheine"];
 function show(v){
-  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","form","mehr"].forEach(x=>{
+  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","nutzung","form","mehr"].forEach(x=>{
     $("v-"+x).classList.toggle("hide",x!==v);
   });
   document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -2204,6 +2227,7 @@ function show(v){
   document.querySelectorAll("nav").forEach(n=>n.classList.toggle("hide",v==="start"));
   document.body.style.paddingBottom = v==="start" ? "24px" : "";
   window.scrollTo(0,0);
+  if(NUTZ_NAMEN[v])logUse(v);
   if(v==="start")renderStart();
   if(v==="anleitung")renderList2("anleitung");
   if(v==="ablaeufe")renderAblaeufe();
@@ -2300,6 +2324,62 @@ function applyCfg(){
   $("splashLogo").src="logo.png";
   $("splashName").textContent=cfg.name||"";
 }
+let nutzTage=30;
+function nutzName(mail){
+  if(!mail)return "ohne Namen";
+  const l=mail.split("@")[0].replace(/[._-]+/g," ").trim();
+  return l.charAt(0).toUpperCase()+l.slice(1);
+}
+function nutzChips(){
+  const box=$("nutzChips");box.innerHTML="";
+  [[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"]].forEach(([n,t])=>{
+    const b=document.createElement("button");
+    b.className="chip"+(nutzTage===n?" on":"");b.textContent=t;
+    b.onclick=()=>{nutzTage=n;renderNutzung();};
+    box.appendChild(b);
+  });
+}
+async function renderNutzung(){
+  nutzChips();
+  const box=$("nutzBox");box.innerHTML="";
+  $("nutzSum").textContent="lade \u2026";
+  const von=new Date(Date.now()-nutzTage*864e5).toISOString();
+  const{data,error}=await sb.from("nutzung").select("email,ereignis,ts")
+    .gte("ts",von).order("ts",{ascending:false}).limit(5000);
+  if(error){$("nutzSum").textContent="Fehler: "+(error.message||error);return;}
+  const rows=data||[];
+  if(!rows.length){$("nutzSum").textContent="Noch keine Zugriffe in diesem Zeitraum.";return;}
+  const leute={};
+  rows.forEach(r=>{
+    const k=r.email||"?";
+    const p=leute[k]||(leute[k]={mail:k,letzte:r.ts,starts:0,tage:new Set(),views:{}});
+    if(r.ts>p.letzte)p.letzte=r.ts;
+    p.tage.add(r.ts.slice(0,10));
+    if(r.ereignis==="app")p.starts++;
+    else if(NUTZ_NAMEN[r.ereignis])p.views[r.ereignis]=(p.views[r.ereignis]||0)+1;
+  });
+  const liste=Object.values(leute).sort((a,b)=>b.letzte.localeCompare(a.letzte));
+  $("nutzSum").textContent=liste.length+" Personen \u00b7 "+rows.length+" Aufrufe in "+nutzTage+" Tagen";
+  liste.forEach(p=>{
+    const c=document.createElement("div");c.className="card";
+    const d=new Date(p.letzte);
+    const wann=d.toLocaleDateString("de-AT",{weekday:"short",day:"2-digit",month:"2-digit"})
+      +" "+d.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"});
+    const top=Object.entries(p.views).sort((a,b)=>b[1]-a[1]).slice(0,4)
+      .map(([k,n])=>NUTZ_NAMEN[k]+" "+n).join(" \u00b7 ")||"nur ge\u00f6ffnet";
+    c.innerHTML='<h2 style="margin-bottom:4px">'+nutzName(p.mail)+'</h2>'+
+      '<div class="note">Zuletzt: '+wann+'</div>'+
+      '<div class="note">'+p.starts+'\u00d7 ge\u00f6ffnet an '+p.tage.size+' Tagen</div>'+
+      '<div class="note" style="margin-top:6px">'+top+'</div>';
+    box.appendChild(c);
+  });
+}
+function openNutzung(){
+  show("nutzung");renderNutzung();
+  backBar(()=>{const bb=$("backbar");if(bb)bb.remove();
+    document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
+    show("mehr");});
+}
 function renderSettings(){
   $("set-name").value=cfg.name||"";
   $("set-slabel").value=cfg.slabel||"";
@@ -2315,6 +2395,7 @@ function bindSettings(){
   upd("set-name","name");upd("set-slabel","slabel");
   upd("set-sstart","sstart");upd("set-send","send");
   $("pw-save").onclick=changePw;
+  $("nutzOpen").onclick=openNutzung;
   
   $("if-cancel").onclick=()=>show("start");
   $("if-save").onclick=saveInfo;
