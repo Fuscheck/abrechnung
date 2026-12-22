@@ -787,7 +787,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-22 14:05";
+const APP_VERSION="2026-12-22 14:20";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1920,16 +1920,43 @@ async function planAlsJpeg(it,slot,btn){
     alert("Umwandeln fehlgeschlagen: "+(e&&e.message?e.message:e));
   }
 }
+async function planLoeschen(it,slot,btn){
+  if(!confirm(slot+" wirklich l\u00f6schen?\nDer hochgeladene Plan wird entfernt."))return;
+  const alt=btn.textContent;btn.disabled=true;btn.textContent="\u2026";
+  try{
+    if(it.file_path){
+      try{await sb.storage.from("infos").remove([it.file_path]);}catch(e){}
+    }
+    const{error}=await sb.from("infos").delete().eq("id",it.id);
+    if(error)throw error;
+    delete jpegCache[cacheKey(it)];
+    await loadInfos();
+    openDpImport();
+    renderDienstplan();renderDienstTag();
+  }catch(e){
+    btn.disabled=false;btn.textContent=alt;
+    alert("L\u00f6schen fehlgeschlagen: "+(e&&e.message?e.message:e));
+  }
+}
 function openDpImport(){
   show("dpimport");
   const box=$("dpFiles");box.innerHTML="";
   DP_SLOTS.forEach(slot=>{
     const it=infos.find(x=>x.kind==="dienstplan"&&x.title===slot);
+    const reihe=document.createElement("div");
+    reihe.style.cssText="display:flex;gap:8px;margin-bottom:8px";
     const u=document.createElement("button");u.className="btn";
-    u.style.cssText="width:100%;margin-bottom:8px";
+    u.style.cssText="flex:1";
     u.textContent=slot+" \u00b7 "+(it?"Ersetzen":"Hochladen");
     u.onclick=()=>{openForm(it||null);$("if-kind").value="dienstplan";$("if-title").value=slot;};
-    box.appendChild(u);
+    reihe.appendChild(u);
+    if(it){
+      const d=document.createElement("button");d.className="btn";
+      d.style.cssText="flex:0 0 96px;color:var(--bad)";d.textContent="L\u00f6schen";
+      d.onclick=()=>planLoeschen(it,slot,d);
+      reihe.appendChild(d);
+    }
+    box.appendChild(reihe);
   });
   backBar(()=>{const bb=$("backbar");if(bb)bb.remove();
     document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
