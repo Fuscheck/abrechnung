@@ -212,6 +212,9 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
     color-mix(in srgb,var(--sc) 20%,transparent) 100%)}
 .dpab.kopf span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:650}
 .dptiles{margin-bottom:10px}
+.wzelle{display:flex;flex-direction:column;gap:7px}
+.wzelle .tile{flex:1}
+.jpegbtn{width:100%;padding:9px;font-size:13.5px}
 .dpab i .inf,.dprow span .inf{display:inline-flex;align-items:center;justify-content:center;
   width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font-size:10px;
   font-weight:700;margin-left:6px;opacity:.75;vertical-align:1px}
@@ -794,7 +797,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-22 13:10";
+const APP_VERSION="2026-12-22 13:40";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1918,21 +1921,65 @@ function zeichneWoche(tage){
   x.fillText("Stand "+new Date().toLocaleDateString("de-AT"),R,h-26);
   return c;
 }
-function openDpBild(){
-  const tage=wochenTage(dpCur||iso(new Date()));
-  const c=zeichneWoche(tage);
-  const url=c.toDataURL("image/jpeg",0.92);
+let pdfLibP=null;
+function pdfLib(){
+  if(!pdfLibP)pdfLibP=import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs")
+    .then(m=>{m.GlobalWorkerOptions.workerSrc=
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs";return m;});
+  return pdfLibP;
+}
+function zeigeBild(url,name,hinweis){
   const box=$("dpBildBox");box.innerHTML="";
   const img=document.createElement("img");img.src=url;
-  img.style.cssText="width:100%;border-radius:12px;display:block";
+  img.style.cssText="width:100%;border-radius:12px;display:block;background:#fff";
   box.appendChild(img);
-  $("dpBildHint").textContent="Bild lange dr\u00fccken und \u201eZu Fotos hinzuf\u00fcgen\u201c w\u00e4hlen. Am Rechner: Herunterladen.";
-  const a=$("dpBildDl");a.href=url;
-  a.download="Dienstplan_KW"+kw(tage[0])+".jpg";
+  $("dpBildHint").textContent=hinweis||
+    "Bild lange dr\u00fccken und \u201eZu Fotos hinzuf\u00fcgen\u201c w\u00e4hlen. Am Rechner: Herunterladen.";
+  const a=$("dpBildDl");a.href=url;a.download=name;
   show("dpbild");
   backBar(()=>{const bb=$("backbar");if(bb)bb.remove();
     document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
     show("dienstplan");renderDienstTag();renderDienstplan();});
+}
+async function planAlsJpeg(it,slot){
+  const name="Dienstplan_"+(slot||"").replace(/[^A-Za-z0-9]+/g,"_")+".jpg";
+  $("dpBildBox").innerHTML="";
+  $("dpBildHint").textContent="Wird umgewandelt \u2026";
+  show("dpbild");
+  try{
+    const{data,error}=await sb.storage.from("infos").createSignedUrl(it.file_path,3600);
+    if(error||!data)throw error||new Error("Kein Zugriff auf die Datei");
+    const url=data.signedUrl;
+    if(it.file_type!=="pdf"){
+      const im=new Image();im.crossOrigin="anonymous";
+      await new Promise((ok,bad)=>{im.onload=ok;im.onerror=()=>bad(new Error("Bild nicht lesbar"));im.src=url;});
+      const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+      zeigeBild(c.toDataURL("image/jpeg",0.92),name);
+      markSeen(it);updateDot();return;
+    }
+    const lib=await pdfLib();
+    const doc=await lib.getDocument({url:url}).promise;
+    const page=await doc.getPage(1);
+    const v1=page.getViewport({scale:1});
+    const skala=Math.min(2600/v1.width,4);
+    const vp=page.getViewport({scale:skala});
+    const c=document.createElement("canvas");
+    c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:x,viewport:vp}).promise;
+    zeigeBild(c.toDataURL("image/jpeg",0.92),name);
+    markSeen(it);updateDot();
+  }catch(e){
+    $("dpBildHint").textContent="Umwandeln fehlgeschlagen: "+(e&&e.message?e.message:e)+
+      " \u2013 der Plan l\u00e4sst sich weiter \u00fcber die Kachel \u00f6ffnen.";
+  }
+}
+function openDpBild(){
+  const tage=wochenTage(dpCur||iso(new Date()));
+  const c=zeichneWoche(tage);
+  const url=c.toDataURL("image/jpeg",0.92);
+  zeigeBild(url,"Dienstplan_KW"+kw(tage[0])+".jpg");
 }
 function openDpImport(){
   show("dpimport");
@@ -1977,7 +2024,15 @@ function renderDienstplan(){
     t.append(ic,nm,sb2,go);
     if(it&&isNew(it)){const bd=document.createElement("span");bd.className="badge";bd.textContent="NEU";t.appendChild(bd);}
     t.onclick=()=>{ if(it)openPlanDirekt(it); else if(adminUI()){openForm(null);$("if-kind").value="dienstplan";$("if-title").value=slot;} };
-    grid.appendChild(t);
+    const zelle=document.createElement("div");zelle.className="wzelle";
+    zelle.appendChild(t);
+    if(it&&it.file_path){
+      const j=document.createElement("button");j.className="btn jpegbtn";
+      j.textContent="Als JPEG";
+      j.onclick=e=>{e.stopPropagation();planAlsJpeg(it,slot);};
+      zelle.appendChild(j);
+    }
+    grid.appendChild(zelle);
   });
   box.appendChild(grid);
 
