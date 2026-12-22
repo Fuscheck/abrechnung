@@ -405,7 +405,16 @@ nav button{position:relative}
     <div id="dpTag"></div>
     <h2 class="dpfiles">Plan als Bild oder PDF</h2>
     <div id="dpSlots"></div>
-    <div class="card"><div id="list-checkliste"></div><div class="note" id="empty-checkliste"></div></div>
+    <button class="btn" id="dpBild" style="width:100%;margin-top:12px">Woche als Bild speichern</button>
+    <div class="note" style="text-align:center">Als Foto in die Galerie – zum Herzeigen ohne App.</div>
+  </section>
+
+  <section id="v-dpbild" class="hide">
+    <h1>Woche als Bild</h1>
+    <div class="note" id="dpBildHint" style="margin-bottom:10px"></div>
+    <div id="dpBildBox"></div>
+    <a id="dpBildDl" class="btn acc" download style="display:block;text-align:center;
+      text-decoration:none;width:100%;margin-top:12px">Herunterladen</a>
   </section>
 
   <section id="v-tag" class="hide">
@@ -785,7 +794,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-02 02:20";
+const APP_VERSION="2026-12-22 13:10";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1832,6 +1841,99 @@ async function dpImport(){
 }
 function openPlanDirekt(it){ if(it)openInfo(it,"dienstplan"); }
 const DPTILEIC='<svg viewBox="0 0 32 32"><rect class="gst" x="3.4" y="5.4" width="25.2" height="23.2" rx="5"/><path class="sld" d="M3.4 10.4a5 5 0 0 1 5-5h15.2a5 5 0 0 1 5 5v2.6H3.4z"/><rect class="sld" x="8.6" y="2.2" width="3.2" height="6.4" rx="1.6"/><rect class="sld" x="20.2" y="2.2" width="3.2" height="6.4" rx="1.6"/></svg>';
+const WFARBE={"I. Station":"#3B82C4","II. Station":"#4E9B4E","III. Station":"#C9A227","Restaurant":"#C2548B"};
+function wochenTage(tag){
+  const d=parseISO(tag), off=(d.getDay()+6)%7;
+  const mo=addDays(tag,-off);
+  return Array.from({length:7},(_,i)=>addDays(mo,i));
+}
+function zeichneWoche(tage){
+  const B=1080, R=36;
+  const c=document.createElement("canvas");
+  const x=c.getContext("2d");
+  const F=(g,w)=>(w||400)+" "+g+"px -apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif";
+  // erst messen, dann zeichnen
+  const zeilen=[];
+  tage.forEach(t=>{
+    const r=dpDays[t];
+    const bl=[];
+    if(r){
+      const teile={frueh:(r.frueh||[]).slice(),mittag:(r.mittag||[]).slice(),abend:(r.abend||[]).slice()};
+      const iS=teile.frueh.findIndex(z=>(z[0]||"")==="Salatbuffet");
+      if(iS>=0){teile.abend=[teile.frueh[iS]].concat(teile.abend);teile.frueh.splice(iS,1);}
+      ["frueh","mittag","abend"].forEach(k=>{
+        const rows=(teile[k]||[]).filter(z=>z[1]);
+        if(rows.length)bl.push([DPTITEL[k],rows]);
+      });
+      if(r.frei)bl.push(["Frei",[["",r.frei]]]);
+    }
+    zeilen.push({tag:t,bl:bl});
+  });
+  let h=150;
+  zeilen.forEach(z=>{
+    h+=58;
+    if(!z.bl.length){h+=46;return;}
+    z.bl.forEach(([,rows])=>{h+=34+rows.length*38;});
+    h+=14;
+  });
+  h+=60;
+  c.width=B;c.height=h;
+  x.fillStyle="#ffffff";x.fillRect(0,0,B,h);
+  // Kopf
+  x.fillStyle="#1b1b1f";x.font=F(44,700);
+  x.fillText("Dienstplan",R,78);
+  x.fillStyle="#8a8a93";x.font=F(26,500);
+  const von=parseISO(tage[0]),bis=parseISO(tage[6]);
+  const dm=d=>d.getDate()+"."+(d.getMonth()+1)+".";
+  x.fillText("Hotel Tirol \u00b7 KW "+kw(tage[0])+" \u00b7 "+dm(von)+"\u2013"+dm(bis),R,118);
+  let y=150;
+  zeilen.forEach(z=>{
+    const d=parseISO(z.tag);
+    x.fillStyle="#1b1b1f";x.font=F(30,700);
+    x.fillText(d.toLocaleDateString("de-AT",{weekday:"long"})+", "+dm(d),R,y+34);
+    x.strokeStyle="#e3e3e8";x.lineWidth=2;
+    x.beginPath();x.moveTo(R,y+48);x.lineTo(B-R,y+48);x.stroke();
+    y+=58;
+    if(!z.bl.length){
+      x.fillStyle="#a0a0a8";x.font=F(25,400);
+      x.fillText("Kein Plan hinterlegt",R,y+28);y+=46;return;
+    }
+    z.bl.forEach(([titel,rows])=>{
+      x.fillStyle="#8a8a93";x.font=F(21,700);
+      x.fillText(titel.toUpperCase(),R,y+22);
+      y+=34;
+      rows.forEach(([lab,val])=>{
+        const f=WFARBE[lab];
+        if(f){x.fillStyle=f;x.fillRect(R,y+6,6,24);}
+        x.fillStyle="#6b6b74";x.font=F(25,500);
+        if(lab)x.fillText(lab,R+(f?18:0),y+28);
+        x.fillStyle="#1b1b1f";x.font=F(26,600);
+        x.fillText(val,R+360,y+28);
+        y+=38;
+      });
+    });
+    y+=14;
+  });
+  x.fillStyle="#b4b4bc";x.font=F(20,400);
+  x.fillText("Stand "+new Date().toLocaleDateString("de-AT"),R,h-26);
+  return c;
+}
+function openDpBild(){
+  const tage=wochenTage(dpCur||iso(new Date()));
+  const c=zeichneWoche(tage);
+  const url=c.toDataURL("image/jpeg",0.92);
+  const box=$("dpBildBox");box.innerHTML="";
+  const img=document.createElement("img");img.src=url;
+  img.style.cssText="width:100%;border-radius:12px;display:block";
+  box.appendChild(img);
+  $("dpBildHint").textContent="Bild lange dr\u00fccken und \u201eZu Fotos hinzuf\u00fcgen\u201c w\u00e4hlen. Am Rechner: Herunterladen.";
+  const a=$("dpBildDl");a.href=url;
+  a.download="Dienstplan_KW"+kw(tage[0])+".jpg";
+  show("dpbild");
+  backBar(()=>{const bb=$("backbar");if(bb)bb.remove();
+    document.querySelectorAll("nav").forEach(n=>n.classList.remove("hide"));
+    show("dienstplan");renderDienstTag();renderDienstplan();});
+}
 function openDpImport(){
   show("dpimport");
   const box=$("dpFiles");box.innerHTML="";
@@ -1879,10 +1981,6 @@ function renderDienstplan(){
   });
   box.appendChild(grid);
 
-  const other=infos.filter(i=>i.kind==="dienstplan"&&DP_SLOTS.indexOf(i.title)<0);
-  const lb=$("list-checkliste");lb.innerHTML="";
-  other.forEach(it=>lb.appendChild(infoRow(it)));
-  $("empty-checkliste").textContent="";
 }
 function renderInfo(){
   renderList2("anleitung");
@@ -2071,7 +2169,7 @@ async function delInfo(){
 /* ---------- Navigation ---------- */
 const ABR=["tag","saison","bericht","scheine"];
 function show(v){
-  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","form","mehr"].forEach(x=>{
+  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpbild","dpimport","form","mehr"].forEach(x=>{
     $("v-"+x).classList.toggle("hide",x!==v);
   });
   document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -2310,6 +2408,7 @@ $("dcalClose").onclick=closeDCal;
 $("dpPrev").onclick=()=>{dpCur=addDays(dpCur||iso(new Date()),-1);renderDienstTag();};
 $("dpNext").onclick=()=>{dpCur=addDays(dpCur||iso(new Date()),1);renderDienstTag();};
 $("dpSave").onclick=dpImport;
+$("dpBild").onclick=openDpBild;
 $("dpManage").onclick=openDpImport;
 $("dpPaste").onclick=async()=>{
   try{const t=await navigator.clipboard.readText();if(t)$("dpJson").value=t;}
