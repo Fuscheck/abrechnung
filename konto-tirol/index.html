@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 13:55";
+const APP_VERSION="2026-12-25 14:20";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -2423,6 +2423,31 @@ const DOK_GRUPPEN=[["fd-","Fr\u00fchdienst"],["ad-","Abenddienst"],
 function dokListe(){
   return infos.filter(x=>x.quelle&&x.file_path);
 }
+async function dokDrucken(it,btn){
+  // Das Fenster muss im Klick selbst aufgehen, sonst blockt es der Browser.
+  const w=window.open("","_blank");
+  const alt=btn.textContent;btn.disabled=true;btn.textContent="\u2026";
+  try{
+    const{data,error}=await sb.storage.from("infos").createSignedUrl(it.file_path,3600);
+    if(error||!data)throw error||new Error("Kein Zugriff auf die Datei");
+    const res=await fetch(data.signedUrl);
+    const blob=await res.blob();
+    const u=URL.createObjectURL(blob);
+    if(w){
+      w.location=u;
+      setTimeout(()=>{try{w.focus();w.print();}catch(e){}},1400);
+      setTimeout(()=>URL.revokeObjectURL(u),120000);
+    }else{
+      // Pop-up blockiert: wenigstens herunterladen
+      jpegLaden(blob,it.title.replace(/[^\w\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df -]/g,"")+".pdf");
+      alert("Neues Fenster wurde blockiert \u2013 die Datei wurde stattdessen geladen.");
+    }
+  }catch(e){
+    if(w)w.close();
+    alert("Drucken fehlgeschlagen: "+(e&&e.message?e.message:e));
+  }
+  btn.disabled=false;btn.textContent=alt;
+}
 function renderDokumente(){
   const box=$("dokBox");box.innerHTML="";
   const alle=dokListe();
@@ -2441,11 +2466,16 @@ function renderDokumente(){
     const c=document.createElement("div");c.className="card";
     const h=document.createElement("h2");h.textContent=name;c.appendChild(h);
     teil.forEach(it=>{
+      const z=document.createElement("div");
+      z.style.cssText="display:flex;gap:8px;margin-top:8px";
       const r=document.createElement("button");r.className="btn";
-      r.style.cssText="width:100%;margin-top:8px;text-align:left";
+      r.style.cssText="flex:1;text-align:left";
       r.textContent=it.title;
       r.onclick=()=>openInfo(it,"dokumente");
-      c.appendChild(r);
+      const d=document.createElement("button");d.className="btn";
+      d.style.cssText="flex:0 0 86px";d.textContent="Drucken";
+      d.onclick=()=>dokDrucken(it,d);
+      z.append(r,d);c.appendChild(z);
     });
     box.appendChild(c);
   });
