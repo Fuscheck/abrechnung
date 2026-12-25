@@ -796,7 +796,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 11:15";
+const APP_VERSION="2026-12-25 11:40";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1948,7 +1948,8 @@ async function planLoeschen(it,slot,btn){
   if(!confirm(slot+" wirklich l\u00f6schen?\nDer hochgeladene Plan wird entfernt."))return;
   const alt=btn.textContent;btn.disabled=true;btn.textContent="\u2026";
   try{
-    if(it.file_path){
+    // Datei nur entfernen, wenn kein anderer Eintrag auf sie zeigt.
+    if(it.file_path&&!infos.some(x=>x.id!==it.id&&x.file_path===it.file_path)){
       try{await sb.storage.from("infos").remove([it.file_path]);}catch(e){}
     }
     const{error}=await sb.from("infos").delete().eq("id",it.id);
@@ -2404,7 +2405,11 @@ function bindSettings(){
   $("nutzOpen").onclick=openNutzung;
   
   $("if-cancel").onclick=()=>show("start");
-  $("if-save").onclick=saveInfo;
+  $("if-save").onclick=()=>{
+    const b=$("if-save");if(b.disabled)return;
+    b.disabled=true;b.textContent="\u2026";
+    saveInfo().finally(()=>{b.disabled=false;b.textContent="Speichern";});
+  };
   $("if-del").onclick=delInfo;
   $("set-export").onclick=exportData;
   $("set-import").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f);e.target.value="";};
