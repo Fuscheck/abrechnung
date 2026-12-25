@@ -379,6 +379,7 @@ nav button{position:relative}
         <span class="go">›</span>
       </button>
     </div>
+    <button class="btn hide" id="startDok" style="width:100%;margin-top:14px">Dokumente</button>
     <div class="row" style="margin-top:14px">
       <button class="btn" id="startMehr" style="flex:1">Einstellungen</button>
       <button class="btn" id="startLogout" style="flex:1">Abmelden</button>
@@ -648,6 +649,12 @@ nav button{position:relative}
     </div>
   </section>
 
+  <section id="v-dokumente" class="hide">
+    <h1>Dokumente</h1>
+    <div class="note" id="dokSum" style="margin-bottom:12px"></div>
+    <div id="dokBox"></div>
+  </section>
+
   <section id="v-mehr" class="hide">
     <h1>Einstellungen</h1>
     <div class="card hide" id="admCard">
@@ -796,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 11:40";
+const APP_VERSION="2026-12-25 13:00";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1317,6 +1324,7 @@ function renderStart(){
   const tAbl=$("t-abl")&&$("t-abl").closest(".tile");
   if(tAbl){tAbl.classList.remove("bau");const x=tAbl.querySelector(".bautxt");if(x)x.remove();}
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
+  const dk=$("startDok");if(dk)dk.classList.toggle("hide",!isAdmin);
 }
 function renderList2(kind){
   const box=$("list-"+(kind==="plan"?"plan":kind));if(!box)return;
@@ -2216,7 +2224,7 @@ async function delInfo(){
 /* ---------- Navigation ---------- */
 const ABR=["tag","saison","bericht","scheine"];
 function show(v){
-  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","nutzung","form","mehr"].forEach(x=>{
+  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","nutzung","dokumente","form","mehr"].forEach(x=>{
     $("v-"+x).classList.toggle("hide",x!==v);
   });
   document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -2229,6 +2237,7 @@ function show(v){
   document.querySelectorAll("nav").forEach(n=>n.classList.toggle("hide",v==="start"));
   document.body.style.paddingBottom = v==="start" ? "24px" : "";
   window.scrollTo(0,0);
+  if(v==="dokumente")renderDokumente();
   if(NUTZ_NAMEN[v])logUse(v);
   if(v==="start")renderStart();
   if(v==="anleitung")renderList2("anleitung");
@@ -2326,6 +2335,38 @@ function applyCfg(){
   $("splashLogo").src="logo.png";
   $("splashName").textContent=cfg.name||"";
 }
+const DOK_GRUPPEN=[["fd-","Fr\u00fchdienst"],["ad-","Abenddienst"],
+  ["putz-","Putzdienst"],["form-","Formulare"]];
+function dokListe(){
+  return infos.filter(x=>x.quelle&&x.file_path);
+}
+function renderDokumente(){
+  const box=$("dokBox");box.innerHTML="";
+  const alle=dokListe();
+  if(!alle.length){
+    $("dokSum").textContent="Noch nichts synchronisiert. Auf dem Mac _index.py und danach _upload.py laufen lassen.";
+    return;
+  }
+  $("dokSum").textContent=alle.length+" Dokumente \u00b7 nur f\u00fcr dich sichtbar";
+  const rest=alle.slice();
+  DOK_GRUPPEN.concat([["","Weitere"]]).forEach(([pre,name])=>{
+    const teil=pre
+      ? rest.filter(x=>x.quelle.indexOf(pre)===0)
+      : rest.filter(x=>!DOK_GRUPPEN.some(([q])=>x.quelle.indexOf(q)===0));
+    if(!teil.length)return;
+    teil.sort((a,b)=>(a.sort||0)-(b.sort||0)||a.title.localeCompare(b.title));
+    const c=document.createElement("div");c.className="card";
+    const h=document.createElement("h2");h.textContent=name;c.appendChild(h);
+    teil.forEach(it=>{
+      const r=document.createElement("button");r.className="btn";
+      r.style.cssText="width:100%;margin-top:8px;text-align:left";
+      r.textContent=it.title;
+      r.onclick=()=>openInfo(it,"dokumente");
+      c.appendChild(r);
+    });
+    box.appendChild(c);
+  });
+}
 let nutzTage=30;
 function nutzName(mail){
   if(!mail)return "ohne Namen";
@@ -2403,6 +2444,7 @@ function bindSettings(){
   upd("set-sstart","sstart");upd("set-send","send");
   $("pw-save").onclick=changePw;
   $("nutzOpen").onclick=openNutzung;
+  $("startDok").onclick=()=>show("dokumente");
   
   $("if-cancel").onclick=()=>show("start");
   $("if-save").onclick=()=>{
