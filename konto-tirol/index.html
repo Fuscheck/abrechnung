@@ -795,7 +795,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-22 15:15";
+const APP_VERSION="2026-12-25 10:30";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -2332,7 +2332,7 @@ function nutzName(mail){
 }
 function nutzChips(){
   const box=$("nutzChips");box.innerHTML="";
-  [[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"]].forEach(([n,t])=>{
+  [[1,"Heute"],[7,"Woche"],[30,"Monat"],[0,"Alles"]].forEach(([n,t])=>{
     const b=document.createElement("button");
     b.className="chip"+(nutzTage===n?" on":"");b.textContent=t;
     b.onclick=()=>{nutzTage=n;renderNutzung();};
@@ -2343,12 +2343,16 @@ async function renderNutzung(){
   nutzChips();
   const box=$("nutzBox");box.innerHTML="";
   $("nutzSum").textContent="lade \u2026";
-  const von=new Date(Date.now()-nutzTage*864e5).toISOString();
+  let von;
+  if(nutzTage===1){const d=new Date();d.setHours(0,0,0,0);von=d.toISOString();}
+  else if(nutzTage===0)von="2000-01-01T00:00:00.000Z";
+  else von=new Date(Date.now()-nutzTage*864e5).toISOString();
+  const zeitraum=nutzTage===1?"heute":nutzTage===0?"insgesamt":("in "+nutzTage+" Tagen");
   const{data,error}=await sb.from("nutzung").select("email,ereignis,ts")
     .gte("ts",von).order("ts",{ascending:false}).limit(5000);
   if(error){$("nutzSum").textContent="Fehler: "+(error.message||error);return;}
   const rows=data||[];
-  if(!rows.length){$("nutzSum").textContent="Noch keine Zugriffe in diesem Zeitraum.";return;}
+  if(!rows.length){$("nutzSum").textContent="Noch keine Zugriffe "+zeitraum+".";return;}
   const leute={};
   rows.forEach(r=>{
     const k=r.email||"?";
@@ -2359,11 +2363,12 @@ async function renderNutzung(){
     else if(NUTZ_NAMEN[r.ereignis])p.views[r.ereignis]=(p.views[r.ereignis]||0)+1;
   });
   const liste=Object.values(leute).sort((a,b)=>b.letzte.localeCompare(a.letzte));
-  $("nutzSum").textContent=liste.length+" Personen \u00b7 "+rows.length+" Aufrufe in "+nutzTage+" Tagen";
+  $("nutzSum").textContent=liste.length+" Personen \u00b7 "+rows.length+" Aufrufe "+zeitraum;
   liste.forEach(p=>{
     const c=document.createElement("div");c.className="card";
     const d=new Date(p.letzte);
-    const wann=d.toLocaleDateString("de-AT",{weekday:"short",day:"2-digit",month:"2-digit"})
+    const heute=new Date();heute.setHours(0,0,0,0);
+    const wann=(d>=heute?"heute":d.toLocaleDateString("de-AT",{weekday:"short",day:"2-digit",month:"2-digit"}))
       +" "+d.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"});
     const top=Object.entries(p.views).sort((a,b)=>b[1]-a[1]).slice(0,4)
       .map(([k,n])=>NUTZ_NAMEN[k]+" "+n).join(" \u00b7 ")||"nur ge\u00f6ffnet";
