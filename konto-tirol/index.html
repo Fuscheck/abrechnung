@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 15:05";
+const APP_VERSION="2026-12-26 00:35";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1535,7 +1535,11 @@ const ABL_DOC={
        {n:"Station I saugt und wischt, Station II verteilt die Gläser, Station III deckt die Servietten ein und schreibt den Essensstand."}),
      T("Essensstand für die Küche schreiben"),
      A_BAENKE,A_HELFEN,A_ABSTAUBEN]},
-   {ph:"Besonderheit",tasks:[A_SONDER]}]},
+   {ph:"Besonderheit",tasks:[A_SONDER]},
+   {ph:"F\u00fcr den n\u00e4chsten Dienst",tasks:[
+     T("Station f\u00fcr das K\u00e4sebuffet vorbereiten",
+       {s:["Teller","Besteck","Getrocknete Brotwaffeln","Kekse"],
+        n:"Am Abend r\u00e4umt der Commi der Station III das K\u00e4sebuffet wieder ab."})]}]},
  "morgen:R":{titel:"Restaurant",dienst:"Frühdienst",phasen:[
    {ph:"Vorbereitung",tasks:[
      T("Aufsperren, Licht und Musik an, Kerze im Buffet anzünden",
