@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 14:45";
+const APP_VERSION="2026-12-25 15:05";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1431,7 +1431,7 @@ const C_BESPRECHUNG=T("Dienstbesprechung im Saal vor dem K\u00e4sebuffet",
   {n:"T\u00e4glich, geleitet vom Oberkellner."});
 const C_PERSONALTISCH=T("Personaltisch abr\u00e4umen");
 const C_MEP=T("Mise en place f\u00fcrs Fr\u00fchst\u00fcck auf den Personaltisch holen",
-  {s:["Besteck","kleine L\u00f6ffel","Tassen","Untertassen","Servietten"]});
+  {s:["Besteck","kleine L\u00f6ffel","Tassen","Untertassen","Servietten","M\u00fcllk\u00fcbel"]});
 const C_BONS=T("Bons durchgehen: wer hat eine Allergie oder Unvertr\u00e4glichkeit, und welche Sonderbestellungen gibt es?");
 const C_VORFALTEN=T("Servietten vorfalten",{n:"Wenn Zeit ist."});
 const C_SERVICE=[
@@ -1502,8 +1502,10 @@ const ABL_DOC={
        "Danach weiter im Service helfen"],
        n:"Der Commi der Station I macht das Backoffice, der Commi der Station II das Salatbuffet."})]}]},
  "abendc:R":{titel:"Restaurant \u00b7 Commi de Rang",dienst:"Abenddienst",phasen:[
-   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_MEP,C_BONS,
-     T("Fr\u00fchst\u00fcck vorbereiten und abz\u00e4hlen \u2013 genau pro Person"),
+   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_BONS,
+     T("Mise en place f\u00fcrs Fr\u00fchst\u00fcck selbst vorbereiten und abz\u00e4hlen \u2013 genau pro Person",
+       {s:["Besteck","kleine L\u00f6ffel","Tassen","Untertassen","Servietten","M\u00fcllk\u00fcbel"],
+        n:"Im Restaurant wird nicht vom Personaltisch geholt, sondern nach Personenzahl selbst gerichtet."}),
      T("In der \u00fcbrigen Zeit: Servietten f\u00fcr die n\u00e4chsten Tage falten")]},
    {ph:"Service",tasks:C_SERVICE.concat([C_RECHTS])},
    {ph:"Abschluss",tasks:[
