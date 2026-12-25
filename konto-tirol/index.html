@@ -375,7 +375,7 @@ nav button{position:relative}
       </button>
       <button class="tile t-anl" data-go="anleitung">
         <span class="ic"><svg viewBox="0 0 32 32"><path class="gst" d="M15.1 9.3C12.9 6.9 9.7 5.9 4.5 5.9c-1 0-1.8.8-1.8 1.8v15.6c0 1 .8 1.8 1.8 1.8 5.2 0 8.4 1 10.6 3.4z"/><path class="sld" d="M16.9 9.3c2.2-2.4 5.4-3.4 10.6-3.4 1 0 1.8.8 1.8 1.8v15.6c0 1-.8 1.8-1.8 1.8-5.2 0-8.4 1-10.6 3.4z"/></svg></span>
-        <b>Anleitung</b><span class="sb" id="t-anl">–</span>
+        <b>Wie geht das?</b><span class="sb" id="t-anl">–</span>
         <span class="go">›</span>
       </button>
     </div>
@@ -387,9 +387,9 @@ nav button{position:relative}
   </section>
 
   <section id="v-anleitung" class="hide">
-    <h1>Anleitung</h1>
+    <h1>Wie geht das?</h1>
     <div class="card"><div id="list-anleitung"></div><div class="note" id="empty-anleitung"></div></div>
-    <button class="btn acc hide adminonly" data-new="anleitung" style="width:100%">+ Neue Anleitung</button>
+    <button class="btn acc hide adminonly" data-new="anleitung" style="width:100%">+ Neuer Eintrag</button>
   </section>
 
   <section id="v-ablaeufe" class="hide">
@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 14:20";
+const APP_VERSION="2026-12-25 14:45";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -873,7 +873,7 @@ async function pullAll(){
   setSync(Object.keys(days).length+" Tage synchronisiert");
 }
 const NUTZ_NAMEN={start:"Start",tag:"Abrechnung",saison:"Saison",bericht:"Bericht",
-  scheine:"Scheine",anleitung:"Anleitung",ablaeufe:"Abl\u00e4ufe",abldoc:"Ablauf gelesen",
+  scheine:"Scheine",anleitung:"Wie geht das?",ablaeufe:"Abl\u00e4ufe",abldoc:"Ablauf gelesen",
   dienstplan:"Dienstplan",mehr:"Einstellungen"};
 const nutzZuletzt={};
 function logUse(ereignis){
@@ -1234,7 +1234,7 @@ function calcNotes(){
 }
 
 /* ---------- Info ---------- */
-const KINDS={anleitung:["Anleitung","📘"],plan:["Arbeitsplan","🗒"],checkliste:["Checkliste","✅"],dienstplan:["Dienstplan","📅"]};
+const KINDS={anleitung:["Wie geht das?","📘"],plan:["Arbeitsplan","🗒"],checkliste:["Checkliste","✅"],dienstplan:["Dienstplan","📅"]};
 let infos=[], isAdmin=false, editId=null, userMail="";
 /* Adminwerkzeuge erscheinen nur, wenn der Admin-Modus eingeschaltet ist.
    Die Einstellung gilt pro Geraet, ausgeschaltet sieht die App aus wie fuer jeden anderen. */
@@ -1304,8 +1304,8 @@ function renderStart(){
   const abl=infos.filter(i=>i.kind==="plan");
   setTile("t-abl","Morgen · Mittag · Abend",abl.filter(isNew).length);
 
-  const anl=infos.filter(i=>i.kind==="anleitung");
-  setTile("t-anl", anl.length===1?anl[0].title:(anl.length?anl.length+" Anleitungen":"Noch leer"),
+  const anl=personalDocs();
+  setTile("t-anl", anl.length===1?anl[0].title:(anl.length?anl.length+" Eintr\u00e4ge":"Noch leer"),
     anl.filter(isNew).length);
 
   // Ablaeufe und Anleitung sind noch im Bau: fuer alle ausser dem Admin gesperrt
@@ -1326,10 +1326,18 @@ function renderStart(){
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
   const dk=$("startDok");if(dk)dk.classList.toggle("hide",!isAdmin);
 }
+// "Wie geht das?" zeigt nur Dokumente fuers Personal: Putzplaene, Anleitungen,
+// Schritt-fuer-Schritt-Hilfen. Die synchronisierten Frueh- und Abenddienst-PDFs
+// stehen schon in Abläufe und gehoeren sonst nur in Dokumente.
+const PERSONAL_PRE=["putz-","hilfe-"];
+function personalDocs(){
+  return infos.filter(i=>i.kind!=="dienstplan"&&i.kind!=="plan"&&
+    (!i.quelle||PERSONAL_PRE.some(q=>i.quelle.indexOf(q)===0)));
+}
 function renderList2(kind){
   const box=$("list-"+(kind==="plan"?"plan":kind));if(!box)return;
   box.innerHTML="";
-  let list=infos.filter(i=>i.kind===kind);
+  let list=kind==="anleitung"?personalDocs():infos.filter(i=>i.kind===kind);
   if(kind==="plan"){
     const bekannt=new Set(ABL_EXTRA);
 
@@ -1741,13 +1749,6 @@ function renderAblaeufe(){
       if(gr)box.appendChild(ablGitter(gr.items));
     }
   });
-  const extra=ABL_EXTRA.filter(t=>ablFind(t)||adminUI());
-  if(extra.length){
-    const c=document.createElement("div");c.className="dpblock";
-    const h=document.createElement("h3");h.textContent="Weiteres";c.appendChild(h);
-    extra.forEach(t=>c.appendChild(ablDatei(t)));
-    box.appendChild(c);
-  }
 }
 const DP_SLOTS=["Diese Woche","Nächste Woche"];
 let dpDays={}, dpCur=null;
@@ -2337,7 +2338,7 @@ const THEMES=[{id:"dark",name:"Standard",sw:"#4493f8"},{id:"rose",name:"Rosé he
 const TMC={dark:"#0d1117",rose:"#FFF6F8",plum:"#17111E",blau:"#F1F6FD"};
 const THKEY=LS+":theme";
 const STARTS=[{id:"start",name:"Hauptmen\u00fc"},{id:"tag",name:"Abrechnung"},
-  {id:"dienstplan",name:"Dienstplan"},{id:"ablaeufe",name:"Abl\u00e4ufe"},{id:"anleitung",name:"Anleitung"}];
+  {id:"dienstplan",name:"Dienstplan"},{id:"ablaeufe",name:"Abl\u00e4ufe"},{id:"anleitung",name:"Wie geht das?"}];
 const SVKEY=LS+":startview";
 function savedStart(){try{const v=localStorage.getItem(SVKEY);
   return STARTS.some(x=>x.id===v)?v:"start";}catch(e){return "start"}}
