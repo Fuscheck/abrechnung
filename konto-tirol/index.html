@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 13:30";
+const APP_VERSION="2026-12-25 13:55";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1564,7 +1564,9 @@ const ABL_DOC={
        {n:"Station II bereitet die Weinempfehlung vor, Station III richtet Mittwoch und Samstag die Gedecke an."}),
      B_STATION]},
    {ph:"Service",tasks:[B_BEGRUESSEN,B_ANREISE,B_BETREUUNG,B_COMMI,B_DEBA,B_FERTIG,A_BAENKE]},
-   {ph:"Abschluss",tasks:[B_EINDECKEN,T("Personaltisch aufräumen und abwischen")]}]},
+   {ph:"Abschluss",tasks:[
+     T("Weinempfehlung-Station aufräumen",{n:"Station II bereitet sie vor dem Service vor."}),
+     B_EINDECKEN,T("Personaltisch aufräumen und abwischen")]}]},
  "abend:II":{titel:"Station II · Chef de Rang",dienst:"Abenddienst",phasen:[
    {ph:"Vorbereitung",tasks:[B_BESPRECHUNG,
      T("Weinempfehlung-Station: Weine von den Vortagen verteilen und die Weinempfehlung komplettieren",
