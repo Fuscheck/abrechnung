@@ -803,7 +803,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-25 13:00";
+const APP_VERSION="2026-12-25 13:30";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1418,7 +1418,88 @@ const B_EINDECKEN=T("Mit dem Eindecken fürs Frühstück beginnen",{s:[
   n:"Erst ab 22:00 Uhr oder auf Ansage des Oberkellners. Jede Person ist für einen Artikel verantwortlich, in dieser Reihenfolge.",
   c:["ab 22:00"]});
 
+/* Abenddienst Commi de Rang */
+const C_BESPRECHUNG=T("Dienstbesprechung im Saal vor dem K\u00e4sebuffet",
+  {n:"T\u00e4glich, geleitet vom Oberkellner."});
+const C_PERSONALTISCH=T("Personaltisch abr\u00e4umen");
+const C_MEP=T("Mise en place f\u00fcrs Fr\u00fchst\u00fcck auf den Personaltisch holen",
+  {s:["Besteck","kleine L\u00f6ffel","Tassen","Untertassen","Servietten"]});
+const C_BONS=T("Bons durchgehen: wer hat eine Allergie oder Unvertr\u00e4glichkeit, und welche Sonderbestellungen gibt es?");
+const C_VORFALTEN=T("Servietten vorfalten",{n:"Wenn Zeit ist."});
+const C_SERVICE=[
+  T("Wenn die G\u00e4ste kommen, den Bon in der K\u00fcche auf die erste Position starten"),
+  T("Kommunikation mit dem Chef de Rang, aktive Zusammenarbeit beim Tragen und Debarassieren"),
+  T("Nachfragen, ob alles passt"),
+  T("Erst abr\u00e4umen, wenn alle am Tisch mit dem Gang fertig sind"),
+  T("Fragen, ob die G\u00e4ste eine kurze Pause m\u00f6chten oder ob es weitergeht"),
+  T("L\u00e4sst ein Gast einen Gang aus, das Besteck gleich vorr\u00e4umen"),
+  T("M\u00f6chte ein Gast ein Supplement, frisches Besteck eindecken"),
+  T("Auf die richtige Reihenfolge und den Ablauf des Men\u00fcs achten"),
+  T("Bei Fehlern oder Reklamationen h\u00f6flich bleiben, das Essen wegbringen und das richtige Gericht holen"),
+  T("Beim Abr\u00e4umen eines Ganges alles mitnehmen, was dazugeh\u00f6rt",
+    {n:"Auch wenn der Gast nur die Gabel oder nur das Messer benutzt hat \u2013 es bleibt nur das Besteck f\u00fcr die n\u00e4chsten G\u00e4nge am Tisch."}),
+  T("Gibt es Aufstriche, kommen sie gleich nach der Suppe weg",
+    {n:"Damit beim Gast nur noch Hauptspeisen- und Dessertbesteck liegt."}),
+  T("Immer h\u00f6flich zum Gast bleiben")];
+const C_RECHTS=T("Service immer von rechts, wenn es die Situation erlaubt");
+const C_EINDECKEN=T("Mit dem Eindecken f\u00fcrs Fr\u00fchst\u00fcck beginnen",
+  {s:["Servietten \u2192 Gabel \u2192 Messer \u2192 Unterteller \u2192 Tassen \u2192 L\u00f6ffel \u2192 Zucker \u2192 Abfall \u2192 Becher und Kerze tauschen"],
+   n:"Erst ab 22:00 oder auf Ansage des Oberkellners \u2013 jede Person ist f\u00fcr einen Artikel verantwortlich.",
+   c:["ab 22:00"]});
 const ABL_DOC={
+ "abendc:I":{titel:"Station I \u00b7 Commi de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_MEP,C_BONS,C_VORFALTEN,
+     T("Back Office herrichten und die Bonk\u00fcbel in K\u00fcche und Schank leeren")]},
+   {ph:"Service",tasks:C_SERVICE.concat([
+     T("Zuarbeiten: Teller f\u00fcr die K\u00fcche einbadeln"),C_RECHTS])},
+   {ph:"Abschluss \u00b7 Backoffice",tasks:[
+     T("Backoffice komplett reinigen",{s:[
+       "Zuerst alle Gl\u00e4ser sp\u00fclen und gleich verr\u00e4umen \u2013 jeder Korb wird durchgesp\u00fclt UND verr\u00e4umt",
+       "Bar-Gl\u00e4ser selbst zur\u00fcck zur Bar bringen und dort verr\u00e4umen",
+       "\u00dcbrige Gl\u00e4ser in die Sp\u00fcle",
+       "Gitter von der Schank entnehmen und durchwaschen",
+       "Schankanlage putzen, anschlie\u00dfend Gitter wieder rauf und Tablett darauf",
+       "\u00dcber die Schankanlage und andere Ger\u00e4te putzen",
+       "Alle Oberfl\u00e4chen gr\u00fcndlich putzen",
+       "K\u00e4sten und alle Schr\u00e4nke putzen",
+       "Alle Frontfl\u00e4chen reinigen",
+       "Schubladen mit Wein- und Wasserk\u00f6rben entnehmen, durchwaschen und die Schublade selbst putzen",
+       "Schubladenseite putzen (Weinterminal, Kassa) \u2013 mit Desinfektionsmittel",
+       "Kasse abwischen","Alle Tabletts putzen","Beide Servierw\u00e4gen putzen",
+       "Mitarbeiterablagen und Mitarbeiterschrank putzen",
+       "Polsterung abwischen und Polster aufsch\u00fctteln",
+       "M\u00fcllk\u00fcbelchen und alle Becher im Back Office ausleeren, bei Bedarf austauschen",
+       "Papiereimer neben der Kasse ausleeren","Personaltisch abwischen",
+       "Weinstation im Backoffice aufr\u00e4umen, abwischen und wieder sch\u00f6n hinstellen",
+       "Alle Arbeiten mit Schwamm und Sp\u00fclmittel gr\u00fcndlich erledigen",
+       "Wer fr\u00fcher fertig ist, hilft den anderen"]})]}]},
+ "abendc:II":{titel:"Station II \u00b7 Commi de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_MEP,C_BONS,C_VORFALTEN]},
+   {ph:"Service",tasks:C_SERVICE.concat([C_RECHTS])},
+   {ph:"Abschluss",tasks:[C_EINDECKEN,
+     T("Salatbuffet verr\u00e4umen und das Fr\u00fchst\u00fccksbuffet vorbereiten",
+       {n:"Nicht vor 20:30. Der Commi der Station I macht das Backoffice, der Commi der Station III das K\u00e4sebuffet.",
+        c:["ab 20:30"]})]}]},
+ "abendc:III":{titel:"Station III \u00b7 Commi de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_MEP,C_BONS,C_VORFALTEN,
+     T("Mittwoch und Samstag: Brot verteilen",{n:"Die Gedecke verteilt der Chef de Rang."}),
+     T("Bei den Vorbereitungsarbeiten helfen")]},
+   {ph:"Service",tasks:C_SERVICE.concat([C_RECHTS])},
+   {ph:"Abschluss",tasks:[C_EINDECKEN,
+     T("K\u00e4sebuffet abr\u00e4umen",{s:[
+       "Platten und Chutneys in die K\u00fcche bringen",
+       "K\u00e4seschilder auf das Tablett und im Schrank rechts verr\u00e4umen",
+       "Beide K\u00fchlschubladen \u00fcber den gemeinsamen Schalter ausschalten",
+       "Gr\u00fcndlich reinigen, auch von oben",
+       "Danach weiter im Service helfen"],
+       n:"Der Commi der Station I macht das Backoffice, der Commi der Station II das Salatbuffet."})]}]},
+ "abendc:R":{titel:"Restaurant \u00b7 Commi de Rang",dienst:"Abenddienst",phasen:[
+   {ph:"Vorbereitung",tasks:[C_BESPRECHUNG,C_PERSONALTISCH,C_MEP,C_BONS,
+     T("Fr\u00fchst\u00fcck vorbereiten und abz\u00e4hlen \u2013 genau pro Person"),
+     T("In der \u00fcbrigen Zeit: Servietten f\u00fcr die n\u00e4chsten Tage falten")]},
+   {ph:"Service",tasks:C_SERVICE.concat([C_RECHTS])},
+   {ph:"Abschluss",tasks:[
+     T("Besteck f\u00fcr alle drei Stationen im Saal vorbereiten und verteilen")]}]},
  "morgen:I":{titel:"Station I",dienst:"Frühdienst",phasen:[
    {ph:"Vorbereitung",tasks:[A_AUFSPERREN,A_MENUE,A_STATION_M]},
    {ph:"Service",tasks:[A_FRUEHSERVICE,A_AUFLEGER,A_EINDECKEN,A_BESTECK,
@@ -1539,7 +1620,7 @@ const ABL_NAV=[
  {key:"abend",titel:"Abend",gruppen:[
    {l:"Chef de Rang",items:[{l:"Station I",d:"abend:I"},{l:"Station II",d:"abend:II"},
      {l:"Station III",d:"abend:III"},{l:"Restaurant",d:"abend:R"}]},
-   {l:"Commi de Rang",items:[{l:"Station I"},{l:"Station II"},{l:"Station III"},{l:"Restaurant"}]}]}
+   {l:"Commi de Rang",items:[{l:"Station I",d:"abendc:I"},{l:"Station II",d:"abendc:II"},{l:"Station III",d:"abendc:III"},{l:"Restaurant",d:"abendc:R"}]}]}
 ];
 let ablOffen=null, ablGruppe=null;
 const ABL_EXTRA=["Weinliste Saal","Weinliste Restaurant","Veranstaltung Vorlage"];
