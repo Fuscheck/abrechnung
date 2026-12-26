@@ -239,7 +239,9 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .tile .sub2{display:block;font-size:11.5px;color:var(--dim);margin-top:3px}
 .dprow span{flex:0 0 42%;color:var(--dim)}
 .dprow b{flex:1;font-weight:600}
-.dprow u{flex:0 0 46px;text-align:right;text-decoration:none;font-variant-numeric:tabular-nums;color:var(--dim)}
+/* Fruehdienst: Name und Zeit in festen Spalten, damit die Zeiten untereinander stehen */
+.dprow.zeit b{flex:0 0 32%}
+.dprow u{flex:1;text-align:left;text-decoration:none;font-weight:600;font-variant-numeric:tabular-nums;color:inherit}
 .dpfrei{font-size:13px;color:var(--dim);padding:8px 2px 0}
 .dpempty{font-size:14px;color:var(--dim);padding:6px 2px}
 .abldienst{font-size:13px;color:var(--dim);margin:-6px 2px 14px}
@@ -804,7 +806,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-27 00:55";
+const APP_VERSION="2026-12-27 01:05";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1900,7 +1902,8 @@ function dpBlock(key,rows){
     if(key==="frueh"&&mz&&!/\d{1,2}:\d{2}/.test(mz[1])){wert=mz[1];zeit=mz[2];}
     const b=document.createElement("b");b.textContent=wert;
     d.appendChild(a);d.appendChild(b);
-    if(key==="frueh"){const u=document.createElement("u");u.textContent=zeit;d.appendChild(u);}
+    if(key==="frueh"){d.classList.add("zeit");
+      const u=document.createElement("u");u.textContent=zeit;d.appendChild(u);}
     c.appendChild(d);
   });
   return c;
