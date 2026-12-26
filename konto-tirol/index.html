@@ -191,7 +191,7 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
   text-transform:uppercase;color:var(--dim);font-weight:650}
 .dpblock h3 .dpok{font-style:normal;color:var(--txt);text-transform:none;letter-spacing:0;font-size:13px;font-weight:650}
 .dpblock h3 svg{width:19px;height:19px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.dprow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dprow{display:flex;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);border-left:3px solid transparent;border-right:3px solid transparent;font-size:14px}
 .dprow:last-child{border-bottom:none}
 .dprow.sepu{border-bottom:3px double var(--line)}
 .dprow.sepo{border-top:3px double var(--line);margin-top:2px;padding-top:9px}
@@ -205,8 +205,9 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
 .dpab.voll b{grid-column:2 / 4;text-align:center}
 .dpab.voll.links b{text-align:left}
 .st-I{--sc:#97CAFA}.st-II{--sc:#BAE293}.st-III{--sc:#FFFCA4}.st-R{--sc:#EE7AB6}
+.dpab.stat{padding-left:10px;padding-right:10px}
 .dprow.stat,.dpab.stat{border-left:3px solid var(--sc);border-right:3px solid var(--sc);
-  padding-left:10px;padding-right:10px;border-radius:7px;
+  border-radius:7px;
   background:linear-gradient(90deg,
     color-mix(in srgb,var(--sc) 20%,transparent) 0%,
     transparent 42%, transparent 58%,
@@ -806,7 +807,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-27 01:05";
+const APP_VERSION="2026-12-27 01:15";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
