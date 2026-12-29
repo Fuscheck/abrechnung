@@ -214,6 +214,9 @@ html[data-icons="c"] .tile .ic{border-radius:14px;border:1px solid color-mix(in 
     color-mix(in srgb,var(--sc) 20%,transparent) 100%)}
 .dpab.kopf span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:650}
 .dptiles{margin-bottom:10px}
+.qfrage{font-size:19px;font-weight:650;line-height:1.35;margin:8px 0 2px}
+.qantwort{font-size:16px;line-height:1.45;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line);color:var(--ok,#7ee787)}
 .wzelle{display:flex;flex-direction:column;gap:7px}
 .wzelle .tile{flex:1}
 .jpegbtn{width:100%;padding:9px;font-size:13.5px}
@@ -383,7 +386,10 @@ nav button{position:relative}
         <span class="go">›</span>
       </button>
     </div>
-    <button class="btn hide" id="startDok" style="width:100%;margin-top:14px">Dokumente</button>
+    <div class="row hide" id="startAdmin" style="margin-top:14px">
+      <button class="btn" id="startDok" style="flex:1">Dokumente</button>
+      <button class="btn" id="startQuiz" style="flex:1">Quiz</button>
+    </div>
     <div class="row" style="margin-top:14px">
       <button class="btn" id="startMehr" style="flex:1">Einstellungen</button>
       <button class="btn" id="startLogout" style="flex:1">Abmelden</button>
@@ -653,6 +659,21 @@ nav button{position:relative}
     </div>
   </section>
 
+  <section id="v-quiz" class="hide">
+    <h1>Quiz</h1>
+    <div id="quizStufen" class="chips"></div>
+    <div id="quizChips" class="chips"></div>
+    <div class="card" id="quizKarte">
+      <div class="note" id="quizZaehler"></div>
+      <div id="quizFrage" class="qfrage"></div>
+      <div id="quizAntwort" class="qantwort hide"></div>
+      <div class="note" id="quizQuelle"></div>
+    </div>
+    <button class="btn" id="quizZeigen" style="width:100%;margin-top:10px">Antwort zeigen</button>
+    <button class="btn" id="quizNext" style="width:100%;margin-top:8px">N\u00e4chste Frage</button>
+    <button class="btn" id="quizModus" style="width:100%;margin-top:8px"></button>
+  </section>
+
   <section id="v-dokumente" class="hide">
     <h1>Dokumente</h1>
     <div class="note" id="dokSum" style="margin-bottom:12px"></div>
@@ -807,7 +828,7 @@ function isLocked(k){const r=days[k];return !!(r&&r.locked);}
 const SB_URL="https://xyhclmcxwzikndxyciad.supabase.co";
 const SB_KEY="sb_publishable_o5ixmEfOPIjiPPUlDUIvQg_sKDBppc3";
 const TABLE="abrechnung";
-const APP_VERSION="2026-12-27 01:15";
+const APP_VERSION="2026-12-29 14:45";
 const LS="abrechnung-sync-tirol-v1";
 let sb=null;
 
@@ -1328,7 +1349,7 @@ function renderStart(){
   const tAbl=$("t-abl")&&$("t-abl").closest(".tile");
   if(tAbl){tAbl.classList.remove("bau");const x=tAbl.querySelector(".bautxt");if(x)x.remove();}
   document.querySelectorAll(".adminonly").forEach(b=>b.classList.toggle("hide",!adminUI()));
-  const dk=$("startDok");if(dk)dk.classList.toggle("hide",!isAdmin);
+  const dk=$("startAdmin");if(dk)dk.classList.toggle("hide",!isAdmin);
 }
 // "Wie geht das?" zeigt nur Dokumente fuers Personal: Putzplaene, Anleitungen,
 // Schritt-fuer-Schritt-Hilfen. Die synchronisierten Frueh- und Abenddienst-PDFs
@@ -2326,7 +2347,7 @@ async function delInfo(){
 /* ---------- Navigation ---------- */
 const ABR=["tag","saison","bericht","scheine"];
 function show(v){
-  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","nutzung","dokumente","form","mehr"].forEach(x=>{
+  ["start","tag","saison","bericht","scheine","anleitung","ablaeufe","abldoc","dienstplan","dpimport","nutzung","dokumente","quiz","form","mehr"].forEach(x=>{
     $("v-"+x).classList.toggle("hide",x!==v);
   });
   document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -2436,6 +2457,233 @@ function applyCfg(){
   applyIcons(savedIcons());
   $("splashLogo").src="logo.png";
   $("splashName").textContent=cfg.name||"";
+}
+const QUIZ=[
+ {k:"ablaeufe",n:"c",f:"Wer sperrt in der Fr\u00fch die T\u00fcr auf, und wer macht Licht und Musik an?",a:"Die T\u00fcr sperrt der Oberkellner auf. Licht und Musik macht die Fr\u00fchst\u00fccksdame an, sie z\u00fcndet auch die Kerze im Buffet an.",q:"Fr\u00fchdienst"},
+ {k:"ablaeufe",n:"c",f:"Wann beginnt der Fr\u00fchdienst \u2013 und wann anders?",a:"07:30. Im Winter am Samstag um 07:00, im Sommer am Sonntag um 07:00.",q:"Fr\u00fchdienst"},
+ {k:"ablaeufe",n:"c",f:"Station I, II und III \u2013 wer saugt, wer verteilt die Gl\u00e4ser, wer deckt die Servietten ein?",a:"Station I saugt und wischt, Station II verteilt die Gl\u00e4ser, Station III deckt die Servietten ein und schreibt den Essensstand.",q:"Fr\u00fchdienst"},
+ {k:"ablaeufe",n:"c",f:"An welchen Tagen wird der Boden gewischt?",a:"Dienstag, Donnerstag und Samstag. Gesaugt wird t\u00e4glich.",q:"Fr\u00fchdienst Station I"},
+ {k:"ablaeufe",n:"c",f:"An welchen Tagen wird die untere Tischdecke gewechselt?",a:"Nur Mittwoch und Samstag. Der Aufleger wird nach jedem Service gewechselt.",q:"Fr\u00fchdienst"},
+ {k:"ablaeufe",n:"c",f:"Was ist der Aufleger?",a:"Die obere Decke. Sie wird nach jedem Service gewechselt, nach und nach \u2013 nicht alle auf einmal runternehmen.",q:"Fr\u00fchdienst"},
+ {k:"ablaeufe",n:"c",f:"Sonderdienst bis 12:00 \u2013 wer macht ihn, wie lange, und wo bleibt er?",a:"Der Chef de Rang, von 11:30 bis 12:00. Er hat den Schl\u00fcssel und bleibt im Barbereich.",q:"Fr\u00fchdienst Besonderheit"},
+ {k:"ablaeufe",n:"c",f:"Was geh\u00f6rt zum Sonderdienst bis 12:00?",a:"Teller f\u00fcr die Suppen einbl\u00e4ttern, im Barbereich bleiben, Ketchup und Mayonnaise auff\u00fcllen, Messer, Gabel, L\u00f6ffel, Dessertbesteck und Servietten auff\u00fcllen.",q:"Fr\u00fchdienst Besonderheit"},
+ {k:"ablaeufe",n:"c",f:"Wer bereitet in der Fr\u00fch die Station f\u00fcr das K\u00e4sebuffet vor?",a:"Station III. Dieselbe Station r\u00e4umt es am Abend \u00fcber ihren Commi auch wieder ab.",q:"Fr\u00fchdienst Station III"},
+ {k:"ablaeufe",n:"c",f:"Wann und wo ist die Dienstbesprechung, und wer leitet sie?",a:"T\u00e4glich um 18:00 im Saal vor dem K\u00e4sebuffet, geleitet vom Oberkellner.",q:"Abenddienst"},
+ {k:"ablaeufe",n:"c",f:"Ab wann wird f\u00fcrs Fr\u00fchst\u00fcck eingedeckt?",a:"Erst ab 22:00 oder auf Ansage des Oberkellners. Jede Person ist f\u00fcr einen Artikel verantwortlich.",q:"Abenddienst Abschluss"},
+ {k:"ablaeufe",n:"c",f:"In welcher Reihenfolge wird f\u00fcrs Fr\u00fchst\u00fcck eingedeckt?",a:"Servietten \u2192 Gabel \u2192 Messer \u2192 Unterteller \u2192 Tassen \u2192 L\u00f6ffel \u2192 Zucker \u2192 Abfall \u2192 Becher und Kerze tauschen.",q:"Abenddienst Abschluss"},
+ {k:"ablaeufe",n:"c",f:"Wer z\u00fcndet am Abend die Kerzen im Saal an?",a:"Der Chef de Rang der Station I.",q:"Abenddienst Station I"},
+ {k:"ablaeufe",n:"r",f:"Wer bereitet die Weinempfehlung vor und wer r\u00e4umt sie nach dem Service auf?",a:"Station II bereitet sie vor dem Service vor, Station I r\u00e4umt sie nachher auf.",q:"Abenddienst"},
+ {k:"ablaeufe",n:"r",f:"Die drei Chefs am Schluss: Personaltisch, K\u00f6rbe, Kaffeestation \u2013 wer macht was?",a:"Station I r\u00e4umt den Personaltisch auf, Station II tr\u00e4gt die K\u00f6rbe runter, Station III macht die Kaffeestation in der K\u00fcche.",q:"Abenddienst Abschluss"},
+ {k:"ablaeufe",n:"c",f:"Die drei Commis am Schluss: Backoffice, Salatbuffet, K\u00e4sebuffet \u2013 wer macht was?",a:"Commi Station I das Backoffice, Commi Station II das Salatbuffet und das Fr\u00fchst\u00fccksbuffet, Commi Station III das K\u00e4sebuffet.",q:"Abenddienst Abschluss"},
+ {k:"ablaeufe",n:"c",f:"Ab wann darf das Salatbuffet verr\u00e4umt werden?",a:"Nicht vor 20:30.",q:"Abenddienst Station II"},
+ {k:"ablaeufe",n:"c",f:"Was macht Station III am Mittwoch und Samstag zus\u00e4tzlich?",a:"Der Chef verteilt die Gedecke und richtet den Aufstrich mit Br\u00f6tchen an, der Commi verteilt das Brot.",q:"Abenddienst Station III"},
+ {k:"ablaeufe",n:"c",f:"Was ist die letzte Aufgabe des Commi im Restaurant?",a:"Das Besteck f\u00fcr alle drei Stationen im Saal vorbereiten und verteilen.",q:"Abenddienst Restaurant"},
+ {k:"ablaeufe",n:"c",f:"Was geh\u00f6rt beim K\u00e4sebuffet-Abr\u00e4umen dazu?",a:"Platten und Chutneys in die K\u00fcche, K\u00e4seschilder aufs Tablett und rechts in den Schrank, beide K\u00fchlschubladen \u00fcber den gemeinsamen Schalter ausschalten, gr\u00fcndlich reinigen \u2013 auch von oben.",q:"Abenddienst Station III"},
+ {k:"vorbereitung",n:"c",f:"Worauf wird beim Eindecken f\u00fcrs Abendessen geachtet?",a:"Mit der Vorlagekarte eindecken, Besteck gerade ausrichten, bei Gegen\u00fcbersitzenden perfekt in einer Linie, Salz und Pfeffer in eine Richtung, alle Menagen und Karten gleich ausgerichtet.",q:"Fr\u00fchdienst"},
+ {k:"vorbereitung",n:"c",f:"Welche Gl\u00e4ser werden eingedeckt?",a:"Das Wasserglas immer, dazu Rot- oder Wei\u00dfweinglas laut Weinliste.",q:"Fr\u00fchdienst Station II"},
+ {k:"vorbereitung",n:"c",f:"Was geh\u00f6rt ins Mise en place f\u00fcrs Fr\u00fchst\u00fcck auf dem Personaltisch?",a:"Besteck, kleine L\u00f6ffel, Tassen, Untertassen, Servietten und der M\u00fcllk\u00fcbel.",q:"Abenddienst Commi"},
+ {k:"vorbereitung",n:"c",f:"Was ist beim Mise en place im Restaurant anders als im Saal?",a:"Im Restaurant wird nicht vom Personaltisch geholt. Der Commi richtet es selbst her und z\u00e4hlt genau pro Person ab.",q:"Abenddienst Restaurant"},
+ {k:"vorbereitung",n:"r",f:"Ab wann und womit wird das Terrassen-Mise-en-place vorbereitet?",a:"Ab M\u00e4rz, wenn die Terrasse aufmacht: Besteckstation, Mittagskarte, Kinderkarte, Dessert- und Eiskarte, Fr\u00fchst\u00fccksservietten und ein Sto\u00df Dessertteller. Station II.",q:"Fr\u00fchdienst Station II"},
+ {k:"vorbereitung",n:"c",f:"Was wird bei Station kontrollieren vor dem Service gepr\u00fcft?",a:"Sind alle Tische mit Allergien im Bonbuch eingetragen, sind die Anreisen eingetragen, steht ein Anlass an \u2013 Geburtstag oder Jubil\u00e4um.",q:"Fr\u00fchdienst"},
+ {k:"vorbereitung",n:"r",f:"Was kontrolliert der Chef de Rang am Abend an seiner Station?",a:"Ob die richtigen Gl\u00e4ser eingedeckt sind, ob ein Gast noch eine Flasche von gestern hat, die Bons auf Allergien und Sonderbestellungen, das Mise en place und das Men\u00fc f\u00fcr den n\u00e4chsten Tag.",q:"Abenddienst"},
+ {k:"technik",n:"c",f:"Auf welchem Programm wird das Geb\u00e4ck gebacken \u2013 und was nicht?",a:"Programm P1. Donuts werden nicht gebacken, nur aufgetaut.",q:"Fr\u00fchst\u00fccksdame"},
+ {k:"technik",n:"c",f:"Auf wie viel Grad wird der Eierkocher gestellt?",a:"Auf 90 \u00b0C.",q:"Fr\u00fchst\u00fccksdame"},
+ {k:"technik",n:"c",f:"Welches Musikprogramm l\u00e4uft und wie wird eingeschaltet?",a:"Alle Schalter im Musikschrank an, Programm 6. Dazu die Musikbox im Schrank beim Personaltisch.",q:"Fr\u00fchst\u00fccksdame"},
+ {k:"technik",n:"c",f:"Auf welche Stufe wird das Licht im Restaurant in der Fr\u00fch gestellt?",a:"Auf Stufe 1 \u2013 Fr\u00fchst\u00fcck. Im Saal auf Fr\u00fchst\u00fcck.",q:"Fr\u00fchst\u00fccksdame"},
+ {k:"technik",n:"c",f:"Wie wird die Schankanlage im Backoffice gereinigt?",a:"Gitter entnehmen und durchwaschen, Schankanlage putzen, danach Gitter wieder rauf und das Tablett darauf. Auch \u00fcber die Anlage und die Ger\u00e4te putzen.",q:"Abenddienst Commi Station I"},
+ {k:"technik",n:"r",f:"Wie wird die Kaffeemaschine an der Bar am Abend gereinigt?",a:"Maschine reinigen und durchlaufen lassen, alle Siebtr\u00e4ger und beide Milchsch\u00e4umer gr\u00fcndlich, Abtropfblech mit Gitter herausnehmen, waschen, trocknen, zur\u00fccklegen, Maschine au\u00dfen putzen, Milchk\u00e4nnchen in die K\u00fcche zum Abwasch.",q:"Abenddienst Restaurant Chef"},
+ {k:"technik",n:"r",f:"Welche zwei Maschinen werden beim Putzdienst Restaurant geleert, gereinigt und desinfiziert?",a:"Die Eisw\u00fcrfelmaschine und die Crasheismaschine.",q:"Putzdienst Restaurant"},
+ {k:"technik",n:"c",f:"Was wird an der Cocktail-Station aufgef\u00fcllt?",a:"Sahne, Eisw\u00fcrfel, Crasheis und Obst f\u00fcr die Cocktails.",q:"Fr\u00fchdienst Restaurant"},
+ {k:"allergien",n:"c",f:"Wo stehen die Allergien der G\u00e4ste, und wann wird das kontrolliert?",a:"Im Bonbuch. Kontrolliert wird vor jedem Service beim Station kontrollieren und beim Bons durchgehen \u2013 Fr\u00fch wie Abend.",q:"Fr\u00fchdienst und Abenddienst"},
+ {k:"allergien",n:"c",f:"Wie viele Hauptallergene sind in der EU kennzeichnungspflichtig?",a:"Vierzehn.",q:""},
+ {k:"allergien",n:"c",f:"Welche vierzehn Allergene sind das?",a:"Glutenhaltiges Getreide, Krebstiere, Eier, Fische, Erdn\u00fcsse, Soja, Milch, Schalenfr\u00fcchte, Sellerie, Senf, Sesam, Schwefeldioxid und Sulfite, Lupinen, Weichtiere.",q:""},
+ {k:"allergien",n:"r",f:"In \u00d6sterreich stehen Buchstaben auf der Karte. Wof\u00fcr stehen A, C, G und H?",a:"A ist glutenhaltiges Getreide, C das Ei, G die Milch samt Laktose, H die Schalenfr\u00fcchte \u2013 also N\u00fcsse.",q:""},
+ {k:"allergien",n:"r",f:"Was ist Z\u00f6liakie, und was hei\u00dft das f\u00fcr den Service?",a:"Eine Autoimmunreaktion auf Gluten, keine Allergie im klassischen Sinn. Schon Spuren schaden \u2013 eigenes Brot, eigenes Besteck, nichts aus derselben Fritteuse, beim Buffet auf Kreuzkontakt achten.",q:""},
+ {k:"allergien",n:"r",f:"Ein Gast sagt, er vertr\u00e4gt keine Laktose. Darf er Hartk\u00e4se essen?",a:"In der Regel ja. Lang gereifter Hartk\u00e4se wie Parmesan oder Bergk\u00e4se ist praktisch laktosefrei. Trotzdem beim Gast nachfragen und in der K\u00fcche abkl\u00e4ren.",q:""},
+ {k:"service",n:"c",f:"Von welcher Seite wird serviert?",a:"Immer von rechts, wenn es die Situation erlaubt.",q:"Abenddienst"},
+ {k:"service",n:"c",f:"Wann wird ein Gang abger\u00e4umt?",a:"Erst wenn alle am Tisch mit dem Gang fertig sind.",q:"Abenddienst Commi"},
+ {k:"service",n:"c",f:"Ein Gast l\u00e4sst einen Gang aus. Was machst du?",a:"Das Besteck f\u00fcr diesen Gang gleich vorr\u00e4umen. M\u00f6chte er stattdessen ein Supplement, wird frisches Besteck eingedeckt.",q:"Abenddienst Commi"},
+ {k:"service",n:"c",f:"Wann kommen die Aufstriche vom Tisch?",a:"Gleich nach der Suppe, damit beim Gast nur noch Hauptspeisen- und Dessertbesteck liegt.",q:"Abenddienst Commi"},
+ {k:"service",n:"r",f:"Ein neu angereister Gast steht im Eingang. Was geh\u00f6rt dazu?",a:"Nach dem Namen fragen und ihn damit ansprechen, Salatbuffet und K\u00e4sebuffet zeigen und erkl\u00e4ren, zum Tisch begleiten, Men\u00fc und Weinkarte erkl\u00e4ren. Den Gast nie stehen lassen.",q:"Abenddienst Chef"},
+ {k:"service",n:"c",f:"Wo stehen alle Chefs de Rang, sobald die Saalt\u00fcr aufgeht?",a:"Im Eingangsbereich, zum Begr\u00fc\u00dfen der G\u00e4ste.",q:"Abenddienst Chef"},
+ {k:"service",n:"r",f:"Was passiert mit dem Tisch, wenn die G\u00e4ste gegangen sind?",a:"Debarassieren: Weine abr\u00e4umen, obere Tischdecke wechseln, untere nur wenn schmutzig oder nass, Men\u00fc f\u00fcr den n\u00e4chsten Tag tauschen. Danach kontrollieren, ob alles gebucht ist \u2013 besonders die Weine.",q:"Abenddienst Chef"},
+ {k:"service",n:"r",f:"Wo wird die fertige Rechnung hingestellt?",a:"In der Rechnungsmappe mit einem Stift auf den Tisch.",q:"Abenddienst Chef"},
+ {k:"service",n:"c",f:"Ein Gericht kommt falsch heraus und der Gast reklamiert. Wie reagierst du?",a:"H\u00f6flich bleiben, das Essen wegbringen und das richtige Gericht holen. Keine Diskussion am Tisch.",q:"Abenddienst Commi"},
+ {k:"getraenke",n:"c",f:"In welchen zwei Gr\u00f6\u00dfen wird das Silvretta Br\u00e4u ausgeschenkt?",a:"0,2 l und 0,3 l.",q:"Formular Veranstaltung"},
+ {k:"getraenke",n:"c",f:"Woraus wird ein Hugo gemacht?",a:"Prosecco oder Frizzante, Holunderbl\u00fctensirup, Soda, dazu frische Minze und Limette, viel Eis.",q:""},
+ {k:"getraenke",n:"r",f:"Wo stehen die Gl\u00e4ser am gedeckten Tisch, und in welcher Reihenfolge?",a:"\u00dcber dem Messer. Das zuerst benutzte Glas steht au\u00dfen rechts, das Wasserglas links \u2013 also Wei\u00dfwein vor Rotwein, Wasser daneben.",q:""},
+ {k:"getraenke",n:"r",f:"Warum h\u00e4lt man ein Wei\u00dfweinglas am Stiel?",a:"Damit der Wein nicht durch die Handw\u00e4rme erw\u00e4rmt wird und keine Fingerabdr\u00fccke am Kelch bleiben.",q:""},
+ {k:"getraenke",n:"c",f:"Was wird an der Caf\u00e9-Station an der Bar aufgef\u00fcllt?",a:"Kaffee, Tee, Milch, Zucker und Kekse.",q:"Fr\u00fchdienst Restaurant"},
+ {k:"warenkunde",n:"r",f:"Was ist der Unterschied zwischen Champagner, Sekt und Prosecco?",a:"Champagner kommt nur aus der Champagne und reift in Flascheng\u00e4rung. Prosecco kommt aus Italien, aus der Glera-Traube, meist Tankg\u00e4rung. Sekt ist der allgemeine Begriff f\u00fcr Schaumwein, in \u00d6sterreich und Deutschland erzeugt.",q:""},
+ {k:"warenkunde",n:"r",f:"Warum hat ein Rotweinglas einen gr\u00f6\u00dferen Kelch als ein Wei\u00dfweinglas?",a:"Mehr Oberfl\u00e4che hei\u00dft mehr Luft am Wein. Rotwein braucht das f\u00fcr seine Aromen und weicheres Tannin. Wei\u00dfwein wird k\u00fchl getrunken, ein kleiner Kelch h\u00e4lt ihn l\u00e4nger kalt.",q:""},
+ {k:"warenkunde",n:"r",f:"Wie entsteht aus Traubensaft Wein?",a:"Durch G\u00e4rung: Hefe wandelt den Zucker im Most in Alkohol und Kohlens\u00e4ure um. Beim Rotwein verg\u00e4rt der Saft mit den Schalen, daher die Farbe und das Tannin.",q:""},
+ {k:"warenkunde",n:"r",f:"Was ist der Unterschied zwischen Espresso und Lungo?",a:"Dieselbe Menge Kaffeemehl, aber mehr Wasser und l\u00e4ngere Durchlaufzeit beim Lungo. Er ist d\u00fcnner, bitterer und hat mehr Koffein in der Tasse.",q:""},
+ {k:"warenkunde",n:"c",f:"Wie unterscheidet sich Butter von Margarine?",a:"Butter wird aus Milchrahm geschlagen, Margarine aus pflanzlichen Fetten hergestellt. F\u00fcr Allergiker hei\u00dft das: Butter enth\u00e4lt Milch, Margarine meistens nicht.",q:""},
+ {k:"warenkunde",n:"c",f:"Was ist Jourgeb\u00e4ck?",a:"Kleines Geb\u00e4ck zum Abendservice. Im Haus wird es am Mittwoch und am Samstag verteilt, inzwischen auch in einer glutenfreien Variante.",q:"Formular Veranstaltung"},
+ {k:"warenkunde",n:"r",f:"Woran erkennt man einen gut gereiften Hartk\u00e4se?",a:"An der festen, trockenen Rinde, kleinen wei\u00dfen Kristallen im Teig und einem kr\u00e4ftigen, nussigen Geschmack. Die Kristalle sind kein Salz, sondern Eiwei\u00dfbausteine.",q:""},
+ {k:"getraenke",n:"c",f:"Was ist in einem Hugo bei uns \u2013 und was kostet er?",a:"Prosecco, Holundersirup und Minze. \u20ac 9,30. Alkoholfrei gibt es ihn um \u20ac 7,50.",q:"Barkarte"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Negroni?",a:"Gin, roter Vermouth und Campari. Zu gleichen Teilen, auf Eis.",q:"Barkarte \u00b7 Spezial"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Moscow Mule?",a:"Vodka, Limettensaft und Ginger Beer.",q:"Barkarte \u00b7 Vodka"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein White Russian?",a:"Vodka, Kahl\u00faa und Sahne.",q:"Barkarte \u00b7 Vodka"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Espresso Martini?",a:"Vodka, Espresso, Kahl\u00faa und Zuckersirup.",q:"Barkarte \u00b7 Vodka"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Cosmopolitan?",a:"Vodka, Cointreau, Limettensaft, Zuckersirup und Cranberry Juice.",q:"Barkarte \u00b7 Vodka"},
+ {k:"getraenke",n:"c",f:"Woraus besteht eine White Lady?",a:"Bombay-Gin, Cointreau, Zitronensaft und Zuckersirup.",q:"Barkarte \u00b7 Gin"},
+ {k:"getraenke",n:"r",f:"Woraus besteht eine Aviation?",a:"Bombay-Gin, Maraschino, Zitronensaft und Zuckersirup.",q:"Barkarte \u00b7 Gin"},
+ {k:"getraenke",n:"r",f:"Woraus besteht ein Gin Martini bei uns?",a:"Dry Vermouth und Bombay-Gin.",q:"Barkarte \u00b7 Gin"},
+ {k:"getraenke",n:"r",f:"Wir haben zwei Gin Tonic auf der Karte. Was ist der Unterschied?",a:"Beide mit Hendrick's Gin. Einmal mit Schweppes um \u20ac 14,70, einmal mit Fever Tree um \u20ac 15,90.",q:"Barkarte \u00b7 Gin"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Mojito?",a:"Limette, Zuckersirup, Minzbl\u00e4tter, Rum und Soda.",q:"Barkarte \u00b7 Rum"},
+ {k:"getraenke",n:"c",f:"Mit welchem Schnaps machen wir die Caipirinha?",a:"Mit Pit\u00fa \u2013 dazu Limette und Zuckersirup. \u20ac 13,50.",q:"Barkarte \u00b7 Rum"},
+ {k:"getraenke",n:"c",f:"Woraus besteht eine Pi\u00f1a Colada?",a:"Rum, Ananassaft und Kokossirup. Die alkoholfreie Virgin Colada: Kokossirup, Sahne und Ananassaft.",q:"Barkarte \u00b7 Rum"},
+ {k:"getraenke",n:"r",f:"Woraus besteht ein El Diablo?",a:"Tequila, Cr\u00e8me de Cassis, Limettensaft und Ginger Ale.",q:"Barkarte \u00b7 Tequila"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Tequila Sunrise?",a:"Tequila, Orangensaft und Grenadine.",q:"Barkarte \u00b7 Tequila"},
+ {k:"getraenke",n:"c",f:"Woraus besteht eine Margarita?",a:"Tequila, Cointreau, Limettensaft und Zuckersirup.",q:"Barkarte \u00b7 Tequila"},
+ {k:"getraenke",n:"r",f:"Was ist in einem Whiskey Sour, und was unterscheidet ihn vom Amaretto Sour?",a:"Angostura Bitters, Bourbon, Zitronensaft, Zuckersirup. Beim Amaretto Sour steht Amaretto statt Bourbon.",q:"Barkarte \u00b7 Sours"},
+ {k:"getraenke",n:"r",f:"Welcher Cocktail ist bei uns der teuerste, und was ist drin?",a:"Der Pornstar Martini um \u20ac 17,50: Vodka, Vanillesirup, Passoa und Prosecco.",q:"Barkarte \u00b7 Spezial"},
+ {k:"getraenke",n:"r",f:"Woraus besteht die Tante Lilli?",a:"Lillet, Minze und Schweppes Wild Berry. \u20ac 9,30.",q:"Barkarte \u00b7 leichte Cocktails"},
+ {k:"getraenke",n:"c",f:"Woraus besteht ein Kir, und was ist ein Kir Prosecco?",a:"Cr\u00e8me de Cassis mit Wei\u00dfwein. Beim Kir Prosecco kommt Prosecco statt Wei\u00dfwein dazu.",q:"Barkarte \u00b7 Aperitifs"},
+ {k:"getraenke",n:"c",f:"Welche alkoholfreien Aperitifs haben wir?",a:"Ziegler Spritz mit alkoholfreiem Aperol und Tonic, Crodino Spritz, Hugo alkoholfrei und Oxivita.",q:"Barkarte \u00b7 alkoholfrei"},
+ {k:"getraenke",n:"r",f:"Was ist im Oxivita drin?",a:"Granta, Kr\u00e4uter und heimischer Honig \u2013 alkoholfrei, \u20ac 8,50.",q:"Barkarte \u00b7 alkoholfrei"},
+ {k:"getraenke",n:"c",f:"In welchen Gr\u00f6\u00dfen gibt es das Silvrettabr\u00e4u vom Fass?",a:"Als Pfiff 0,2 l, dann 0,3 l und 0,5 l. Dazu Hefeweizen und Radler je 0,3 und 0,5 l.",q:"Getr\u00e4nkekarte \u00b7 Biere"},
+ {k:"getraenke",n:"c",f:"Ein Gast m\u00f6chte ein alkoholfreies Bier. Was k\u00f6nnen wir anbieten?",a:"Stiegl 0,0 \u2030 in 0,5 l, alkoholfreies Hefeweizen von Franziskaner 0,5 l und alkoholfreien Radler von Stiegl 0,3 l.",q:"Getr\u00e4nkekarte \u00b7 Biere"},
+ {k:"getraenke",n:"r",f:"Welchen Gr\u00fcnen Veltliner schenken wir offen aus, und woher kommt er?",a:"Vom Weingut Markus Huber aus Reichersdorf im Traisental, Nieder\u00f6sterreich. 1/8 l um \u20ac 4,90.",q:"Offene Weine"},
+ {k:"getraenke",n:"r",f:"Welche zwei Zweigelt haben wir offen, und was unterscheidet sie?",a:"Zweigelt G\u00f6ttles vom Weingut Glatzer aus G\u00f6ttlesbrunn im Carnuntum um \u20ac 4,90 und den Heideboden Zweigelt vom Weingut Goldenits aus Tadten am Neusiedlersee um \u20ac 6,80.",q:"Offene Weine"},
+ {k:"getraenke",n:"r",f:"Woher kommt unser offener S\u00fc\u00dfwein, und in welcher Menge wird er ausgeschenkt?",a:"Eine Beerenauslese vom Weingut Feiler-Artinger aus Rust am Leithaberg, 0,05 l um \u20ac 5,80.",q:"Offene Weine"},
+ {k:"getraenke",n:"r",f:"Ein Gast fragt nach einem kr\u00e4ftigen Rotwein offen. Was empfiehlst du?",a:"Die Cuve\u00e9 The Legends vom Weingut Scheiblhofer aus Andau, 1/8 l um \u20ac 8,50 \u2013 unser kr\u00e4ftigster offener Roter.",q:"Offene Weine"},
+ {k:"warenkunde",n:"c",f:"Von welcher K\u00e4serei kommt unser K\u00e4se aus der Genussregion Paznaun?",a:"Von der Almk\u00e4serei Huber in Galt\u00fcr: gereifter Alm- und Bergk\u00e4se und ein cremiger Weichk\u00e4se, dazu Feigen-Senf-Chutney und Brot. \u20ac 16,50.",q:"K\u00e4sekarte"},
+ {k:"warenkunde",n:"r",f:"Was ist der Unterschied zwischen unserem Paznauner K\u00e4se und dem Gourmetk\u00e4seteller?",a:"Der Paznauner kommt von einer K\u00e4serei aus der Region. Der Gourmetk\u00e4seteller ist national und international gemischt, von Ziege, Schaf und Kuh, hart und weich. Beide \u20ac 16,50.",q:"K\u00e4sekarte"},
+ {k:"warenkunde",n:"c",f:"Was kommt bei uns zum Bauern Breatli dazu?",a:"Natives Oliven\u00f6l, geschlagene braune Butter und Meersalzflocken. \u20ac 8,00.",q:"Speisekarte Brot"},
+ {k:"warenkunde",n:"r",f:"Welche Schokolade verwenden wir f\u00fcr die Mousse?",a:"Valrhona, hell und dunkel, dazu Pinienkerne-Brownie und Himbeersorbet.",q:"Dessertkarte"},
+ {k:"warenkunde",n:"c",f:"Welcher Eisbecher tr\u00e4gt den Namen unseres Hauses, und was ist drin?",a:"Der Fruchtbecher \u00abHotel Tirol\u00bb: Stracciatella-, Walnuss-, Vanille- und Erdbeereis mit vielen frischen Fr\u00fcchten und Schlagobers. \u20ac 10,50.",q:"Eiskarte"},
+ {k:"warenkunde",n:"c",f:"Was ist der Unterschied zwischen Coupe D\u00e4nemark und Little D\u00e4nemark?",a:"Dieselbe Zusammenstellung, nur die kleine Portion. \u20ac 10,50 gegen \u20ac 7,50 \u2013 so auch bei Hei\u00dfe Liebe und Kleine Liebe.",q:"Eiskarte"},
+ {k:"warenkunde",n:"r",f:"Wie entsteht Grappa, und was unterscheidet ihn von Obstbrand?",a:"Grappa wird aus Trester gebrannt \u2013 den Schalen und Kernen nach dem Pressen der Trauben. Obstbrand wird aus der vergorenen Frucht selbst gebrannt.",q:""},
+ {k:"warenkunde",n:"r",f:"Woraus wird Kahl\u00faa gemacht, und wo steckt es bei uns in der Karte?",a:"Kaffeelik\u00f6r aus Mexiko, auf Rum-Basis mit Arabica-Kaffee. Bei uns im White Russian und im Espresso Martini.",q:""},
+ {k:"warenkunde",n:"r",f:"Was ist der Unterschied zwischen Cognac und Armagnac?",a:"Beides franz\u00f6sischer Weinbrand. Cognac wird zweifach destilliert und kommt aus der Charente, Armagnac meist einmal, aus der Gascogne, und schmeckt kr\u00e4ftiger. Wir haben Hennessy und Remy Martin, dazu Janneau als Armagnac.",q:"Digestifkarte"},
+ {k:"service",n:"r",f:"Ein Gast m\u00f6chte nach dem Essen etwas Regionales. Was bietest du an?",a:"Aus den regionalen Lik\u00f6ren Zirbenlik\u00f6r, Kirsch-Chili, Marillenlik\u00f6r oder Haselnusscreme. Oder vom ganz Guten den Enzian, die Vinschgauer Marille oder den Apfelbrand aus dem Eichenfass.",q:"Digestifkarte"},
+ {k:"service",n:"r",f:"Ein Gast bestellt einen Gin Tonic und fragt, welcher besser ist. Wie antwortest du?",a:"Beide mit Hendrick's. Fever Tree ist herber und weniger s\u00fc\u00df, Schweppes runder und bekannter. Preisunterschied \u20ac 1,20 \u2013 also nach dem Geschmack fragen, nicht nach dem Preis.",q:"Barkarte"},
+ {k:"warenkunde",n:"c",f:"Was ist in der Tiroler Brettljause?",a:"Speck, Kaminwurzen, Hirschsalami, Almk\u00e4se, Weichk\u00e4se, Grammelschmalz, Kren und Brot. \u20ac 19,00.",q:"Mittagskarte"},
+ {k:"warenkunde",n:"c",f:"Was ist im Altwiener Suppenteller?",a:"Tafelspitzstreifen, hausgemachte Nudeln, Wurzelgem\u00fcse und Schnittlauch. \u20ac 10,00.",q:"Mittagskarte"},
+ {k:"warenkunde",n:"c",f:"Die traditionelle Rindsuppe gibt es mit drei Einlagen zur Wahl. Welche?",a:"Hausgemachte Nudeln, Kr\u00e4uterfrittaten oder Paznauner Kaspresskn\u00f6del. \u20ac 9,50.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was kommt zu den Paznauner Alm-K\u00e4sesp\u00e4tzle dazu?",a:"R\u00f6stzwiebel, Schnittlauch und ein gr\u00fcner Salat. Der K\u00e4se kommt aus der Genussregion. \u20ac 19,00.",q:"Karte"},
+ {k:"warenkunde",n:"c",f:"Was ist im Club-Sandwich?",a:"Gegrilltes H\u00fchnerbr\u00fcstchen, gebratener Speck, Gurken, Tomaten, Salat und Pommes frites. \u20ac 24,00.",q:"Mittagskarte"},
+ {k:"warenkunde",n:"c",f:"Was ist im Backhendlsalat?",a:"Gebackene H\u00fchnerbruststreifen, Blattsalate, Zuckermais, K\u00fcrbiskerne und \u00d6l. \u20ac 23,00.",q:"Mittagskarte"},
+ {k:"warenkunde",n:"c",f:"Von welchem Tier ist unser Wiener Schnitzel, und was kommt dazu?",a:"Vom Schwein, mit Pommes frites, Wildpreiselbeeren und Zitrone. \u20ac 22,00.",q:"Mittagskarte"},
+ {k:"warenkunde",n:"c",f:"Was ist im Tiroler Salat?",a:"Zupf- und Blattsalate, Kirschtomate, Gurke, Radieschen, sautierte Kartoffel, gebackener Ziegenk\u00e4se, Apfelessig und Traubenkern\u00f6l. \u20ac 17,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was ist in der Gambas Bowl?",a:"Gebackene Garnelen im Knusper-Panko, Zupfsalat, Rohkost, Soja-Zitronen-Marinade und s\u00fc\u00dfe Chili-Sauce. \u20ac 26,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was geh\u00f6rt in einen Caesar Salad \u2013 und was kostet er mit Huhn?",a:"Salatherzen, Kirschtomaten, Croutons, Parmesan und Dressing um \u20ac 15,00. Mit gebratenen H\u00fchnerstreifen \u20ac 24,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was ist im Carpaccio vom heimischen Jungstierfilet?",a:"Blattsalatstr\u00e4u\u00dfchen, gehobelter Grana Padano, eingelegte Ischgler Eierschwammerl, Balsamico und Oliven\u00f6l. \u20ac 22,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was ist in der Kartoffel-Schwammerl-Cremesuppe?",a:"Steinpilztascherl, Croutons und Brennnesselsamen. \u20ac 11,50.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Was ist in den Tagliolini Puttanesca \u2013 und womit kann man sie aufwerten?",a:"Tomaten, Knoblauch, Pfefferschoten, Taggiasca-Oliven, Petersilie, Parmesan. \u20ac 18,00. Mit gegrilltem Lachsfilet oder Blue-Label-Garnelen \u20ac 29,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"c",f:"Spaghetti gibt es bei uns in zwei Saucen. Welche?",a:"\u00abBolognese\u00bb mit hausgemachtem Ragout oder \u00abPomodoro\u00bb mit frischer Tomatensauce, dazu Parmesan. \u20ac 17,00.",q:"Karte"},
+ {k:"warenkunde",n:"c",f:"Was wird zu den gebackenen Champignons und Camembert-Spitzen serviert?",a:"Sauce Tartare und Preiselbeeren. \u20ac 16,00.",q:"Abendkarte"},
+ {k:"warenkunde",n:"r",f:"Was ist Grana Padano, und wie unterscheidet er sich von Parmigiano Reggiano?",a:"Beides italienischer Hartk\u00e4se aus Kuhmilch. Grana Padano reift k\u00fcrzer, ist milder und kommt aus der Po-Ebene. Parmigiano Reggiano reift l\u00e4nger, schmeckt kr\u00e4ftiger und darf nur aus wenigen Provinzen um Parma kommen.",q:""},
+ {k:"warenkunde",n:"r",f:"Was sind Taggiasca-Oliven?",a:"Kleine ligurische Oliven, mild und nussig, mit wenig Bitterkeit. Sie geben der Puttanesca den runden Geschmack statt der scharfen Salzigkeit.",q:""},
+ {k:"warenkunde",n:"r",f:"Was ist DOP, wie bei unserem B\u00fcffelmozzarella?",a:"Denominazione di Origine Protetta \u2013 die gesch\u00fctzte Ursprungsbezeichnung. Herkunft, Rohstoff und Herstellung sind festgelegt und kontrolliert.",q:""},
+ {k:"warenkunde",n:"r",f:"Was ist Grammelschmalz?",a:"Schweineschmalz mit ausgelassenen Grieben \u2013 den knusprigen Resten vom Speck. Traditionell auf Bauernbrot, bei uns in der Brettljause.",q:""},
+ {k:"warenkunde",n:"r",f:"Was ist ein Kaspresskn\u00f6del?",a:"Ein flach gedr\u00fcckter Kn\u00f6del aus Kn\u00f6delbrot, K\u00e4se, Zwiebel und Ei, in der Pfanne angebraten. Bei uns als Einlage in der Rindsuppe, mit K\u00e4se aus dem Paznaun.",q:""},
+ {k:"service",n:"c",f:"Wie tr\u00e4gst du Teller zum Tisch, und wie viele?",a:"Zwei Teller sicher in der linken Hand, der dritte in der rechten. Lieber zweimal gehen als etwas riskieren. Daumen bleibt immer am Tellerrand, nie im Essen.",q:""},
+ {k:"service",n:"c",f:"Wer wird am Tisch zuerst bedient?",a:"G\u00e4ste in der Reihenfolge: Kinder, dann Damen, dann Herren, der Gastgeber zuletzt. Bei gr\u00f6\u00dferen Tischen im Uhrzeigersinn, Hauptperson zuerst.",q:""},
+ {k:"service",n:"c",f:"Von welcher Seite wird eingeschenkt, und von welcher abserviert?",a:"Getr\u00e4nke von rechts einschenken, abserviert wird ebenfalls von rechts. Von links nur, wenn es die Situation verlangt.",q:""},
+ {k:"service",n:"c",f:"Wie h\u00e4ltst du eine Weinflasche beim Einschenken?",a:"Am unteren Teil der Flasche, Etikett zum Gast. Nach dem Einschenken leicht drehen, damit nichts tropft.",q:""},
+ {k:"service",n:"c",f:"Wie viel Wein kommt ins Glas?",a:"Rotwein bis knapp zum breitesten Punkt des Kelchs, Wei\u00dfwein etwa ein Drittel. Das Glas wird nie randvoll.",q:""},
+ {k:"service",n:"c",f:"Was machst du, wenn ein Gast etwas versch\u00fcttet?",a:"Ruhig bleiben, dem Gast eine saubere Serviette reichen, dann Tischw\u00e4sche austauschen oder abdecken. Keine Aufregung am Tisch, kein Kommentar.",q:""},
+ {k:"service",n:"c",f:"Ein Gast winkt dir von einem fremden Tisch. Was machst du?",a:"Hingehen, zuh\u00f6ren, den Wunsch aufnehmen und an den zust\u00e4ndigen Kollegen weitergeben \u2013 nicht wegschicken. Jeder Gast geh\u00f6rt allen.",q:""},
+ {k:"service",n:"c",f:"Wie r\u00e4umst du ein Gedeck ab, wenn der Gast fertig ist?",a:"Besteck parallel auf dem Teller, Teller von rechts aufnehmen, alles was zum Gang geh\u00f6rt mitnehmen. Nie \u00fcber dem Tisch stapeln.",q:""},
+ {k:"service",n:"c",f:"Was hei\u00dft Mise en place?",a:"Alles ist vor dem Service am richtigen Platz \u2013 Besteck, Gl\u00e4ser, Karten, Menagen, Station. Wer im Service sucht, hat vorher nicht gearbeitet.",q:""},
+ {k:"service",n:"c",f:"Was tust du, bevor du einen Teller aus der K\u00fcche nimmst?",a:"Bon lesen, Tischnummer und Platz pr\u00fcfen, Teller auf Sauberkeit und Temperatur kontrollieren. Allergien gegenpr\u00fcfen.",q:""},
+ {k:"service",n:"r",f:"Wie l\u00e4uft der Weinservice am Tisch ab?",a:"Flasche dem Gastgeber zeigen \u2013 Etikett, Jahrgang, Weingut nennen. \u00d6ffnen, Korken ablegen, dem Gastgeber kosten lassen, auf sein Nicken warten, dann im Uhrzeigersinn einschenken und zuletzt den Gastgeber nachschenken.",q:""},
+ {k:"service",n:"r",f:"Welche Temperatur hat Rotwein, welche Wei\u00dfwein?",a:"Wei\u00dfwein 8 bis 12 Grad, leichter Rotwein um 14, kr\u00e4ftiger Rotwein 16 bis 18. Schaumwein 6 bis 8. Zimmerwarm hei\u00dft nicht 22 Grad.",q:""},
+ {k:"service",n:"r",f:"Wann dekantiert man einen Wein, und wann karaffiert man ihn?",a:"Dekantieren bei altem Wein mit Depot, um ihn vom Satz zu trennen \u2013 vorsichtig, wenig Luft. Karaffieren bei jungem, kr\u00e4ftigem Wein, um ihn zu bel\u00fcften.",q:""},
+ {k:"service",n:"r",f:"Was machst du, wenn der Gast den Wein reklamiert?",a:"Selbst nachkosten. Ist der Wein fehlerhaft \u2013 Kork, Essigstich, Oxidation \u2013 wird er ohne Diskussion getauscht. Schmeckt er nur nicht, hilft ein Vorschlag, aber der Wein bleibt verrechnet. Im Zweifel Oberkellner holen.",q:""},
+ {k:"service",n:"r",f:"Ein Gast m\u00f6chte zum Fisch einen Rotwein. Wie reagierst du?",a:"Der Gast bekommt, was er will. Man kann eine Alternative anbieten \u2013 etwa einen leichten, k\u00fchl servierten Roten \u2013 aber niemals belehren.",q:""},
+ {k:"service",n:"r",f:"Wie bietest du ein Dessert an, ohne aufdringlich zu sein?",a:"Nicht fragen ob, sondern was: zwei konkrete Dessertvorschl\u00e4ge nennen, dazu passend Kaffee oder Digestif. Der Gast entscheidet.",q:""},
+ {k:"service",n:"r",f:"Was ist beim Abrechnen eines Tisches zu kontrollieren?",a:"Alles gebucht, besonders die Weine und die Extras. Rechnung auslassen, in der Mappe mit Stift auf den Tisch stellen, nicht kommentieren.",q:"Abenddienst"},
+ {k:"service",n:"r",f:"Ein Gast hat eine Allergie, das Gericht ist schon unterwegs. Was tust du?",a:"Stoppen, bevor der Teller den Tisch erreicht. In der K\u00fcche r\u00fcckfragen, nicht selbst entscheiden, und den Gast informieren. Lieber einmal zu viel nachfragen als einmal zu wenig.",q:""},
+ {k:"technik",n:"c",f:"Wie oft werden die Fr\u00fchst\u00fccksgl\u00e4ser gesp\u00fclt?",a:"Laufend. Gl\u00e4ser aussp\u00fclen und in den Sp\u00fclkorb, bei vollem Korb gleich sp\u00fclen \u2013 nicht stehen lassen.",q:"Fr\u00fchdienst"},
+ {k:"technik",n:"c",f:"Wie wird das Brotk\u00f6rbchen zwischendurch hergerichtet?",a:"In der K\u00fcche ausleeren, feucht abwischen, frische Serviette einlegen, zur\u00fcck ins Buffet.",q:"Fr\u00fchdienst"},
+ {k:"technik",n:"r",f:"Warum wird der Boden erst nach dem Hochstellen der St\u00fchle gewischt?",a:"Damit wirklich die ganze Fl\u00e4che erreicht wird und nichts \u00fcber nasse Stellen geschoben wird. Im Restaurant werden die St\u00fchle daf\u00fcr t\u00e4glich hochgestellt.",q:"Fr\u00fchdienst Restaurant"},
+ {k:"technik",n:"r",f:"Was hei\u00dft Kreuzkontamination, und wo entsteht sie im Service?",a:"\u00dcbertragung von Keimen oder Allergenen von einem Lebensmittel aufs andere \u2013 \u00fcber H\u00e4nde, Bretter, Zangen oder T\u00fccher. Im Service vor allem am Buffet und beim Brot.",q:""},
+ {k:"technik",n:"r",f:"Welche Temperatur gilt f\u00fcr kalte Buffetware, welche f\u00fcr warme?",a:"Kalt h\u00f6chstens 7 Grad, warm mindestens 65 Grad. Dazwischen w\u00e4chst alles, was nicht wachsen soll.",q:""},
+ {k:"getraenke",n:"c",f:"Welche Kaffeespezialit\u00e4ten stehen auf unserer Karte?",a:"Kaffee, Espresso, Espresso Macchiato, doppelter Espresso, Cappuccino, koffeinfreier Kaffee, Latte Macchiato, Iced Coffee Latte, hei\u00dfe Schokolade \u2013 dazu Irish Coffee.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"c",f:"Welche Teesorten haben wir?",a:"Pfefferminz, Kamille, Schwarztee, Fr\u00fcchte, Kr\u00e4uter, Rotbusch-Vanille und Gr\u00fcner Tee. Dazu Tee mit Rum und J\u00e4gertee.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"c",f:"Welche W\u00e4sser f\u00fchren wir, und in welchen Gr\u00f6\u00dfen?",a:"Bergkristallwasser still in 0,3, 0,5 und 1 l, sparkling in 0,3 und 0,75 l. R\u00f6merquelle mit und ohne Kohlens\u00e4ure in 0,33 und 0,75 l.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"c",f:"Was kostet ein frisch gepresster Orangensaft, und was der normale?",a:"Frisch gepresst 0,2 l \u20ac 7,50, der normale Orangensaft 0,2 l \u20ac 4,70.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"r",f:"Welche Gins stehen bei uns in der Karte?",a:"Gordons Dry, Bombay, Hendrick's, Tanqueray No. 10, Monkey 47 und der K\u00f6ssler Gin 16/60.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"r",f:"Welchen Rum haben wir in gr\u00f6\u00dferer Auswahl?",a:"Captain Morgan, Havanna Club 7 Jahre, Diplom\u00e1tico 12, Coruba 12, 18 und 25 Jahre sowie Ron Zacapa.",q:"Getr\u00e4nkekarte"},
+ {k:"getraenke",n:"r",f:"Was ist der Unterschied zwischen Bourbon und Scotch?",a:"Bourbon kommt aus den USA, mindestens 51 Prozent Mais, reift in neuen, ausgebrannten Eichenf\u00e4ssern \u2013 s\u00fc\u00dflich, vanillig. Scotch kommt aus Schottland, meist Gerste, oft Gebrauchtf\u00e4sser, teils Torfrauch.",q:""},
+ {k:"getraenke",n:"r",f:"Ein Gast m\u00f6chte einen Digestif, mag aber nichts S\u00fc\u00dfes. Was bietest du an?",a:"Einen klaren Brand: Williams, Zwetschke, Marille oder Enzian. Oder einen Bitter wie Fernet Branca oder Averna. Lik\u00f6r und Baileys fallen weg.",q:"Digestifkarte"},
+ {k:"getraenke",n:"r",f:"Was ist Lillet, und wie servieren wir es?",a:"Ein franz\u00f6sischer Aperitifwein aus Bordeaux mit Fruchtlik\u00f6ren. Bei uns in der Tante Lilli mit Minze und Schweppes Wild Berry.",q:"Barkarte"},
+ {k:"getraenke",n:"r",f:"Was ist Angostura, und wof\u00fcr brauchen wir es?",a:"Ein Kr\u00e4uterbitter aus Trinidad. Wenige Spritzer geben den Sours Tiefe \u2013 bei uns im Whiskey Sour und im Amaretto Sour.",q:"Barkarte"},
+ {k:"getraenke",n:"r",f:"Was ist der Unterschied zwischen Prosecco und Frizzante?",a:"Die Kohlens\u00e4ure. Spumante hat \u00fcber 3 bar Druck und richtige Perlage, Frizzante nur 1 bis 2,5 bar und perlt feiner und k\u00fcrzer.",q:""},
+ {k:"allergien",n:"c",f:"Ein Gast fragt nach glutenfreiem Geb\u00e4ck zum Abendessen. Was gibt es?",a:"Glutenfreies Jourgeb\u00e4ck. Auf dem Veranstaltungsformular wird extra angekreuzt, ob es der Service oder die K\u00fcche vorbereitet.",q:"Formular Veranstaltung"},
+ {k:"allergien",n:"c",f:"Wo findest du die Allergene zu einem Gericht, wenn du unsicher bist?",a:"In der K\u00fcche nachfragen. Auf der Karte steht der Hinweis, dass die Mitarbeiter \u00fcber allergene Zutaten informieren \u2013 das hei\u00dft, wir m\u00fcssen es wissen oder holen.",q:"Speisekarte"},
+ {k:"allergien",n:"r",f:"In welchen Gerichten unserer Karte steckt Nuss oder Kern?",a:"Pinienkerne beim B\u00fcffelmozzarella und im Brownie, K\u00fcrbiskerne im Backhendlsalat, Walnusseis im Fruchtbecher, Haselnuss in den Lik\u00f6ren, Brennnesselsamen in der Cremesuppe.",q:"Speisekarte"},
+ {k:"allergien",n:"r",f:"Ein Gast ist Veganer. Was auf unserer Karte geht ohne \u00c4nderung?",a:"Wenig. Spaghetti Pomodoro ohne Parmesan, bunter Salatteller ohne Dressing nach R\u00fccksprache. Immer in der K\u00fcche abkl\u00e4ren statt raten.",q:"Speisekarte"}];
+const QKAT=[["alle","Alles"],["ablaeufe","Abl\u00e4ufe"],["vorbereitung","Vorbereitung"],
+  ["technik","Technik"],["allergien","Allergien"],["service","Service"],
+  ["getraenke","Aperitif"],["warenkunde","Warenkunde"]];
+const QSTUFE=[["alle","Alle"],["c","Commi"],["r","Chef de Rang"]];
+let quizKat="alle",quizStufe="alle",quizZufall=true;
+let quizRest=[],quizAktuell=null,quizGesamt=0;
+function quizPool(){
+  return QUIZ.filter(q=>(quizKat==="alle"||q.k===quizKat)
+    &&(quizStufe==="alle"||q.n===quizStufe));
+}
+function quizStufen(){
+  const box=$("quizStufen");box.innerHTML="";
+  QSTUFE.forEach(([id,name])=>{
+    const n=id==="alle"?QUIZ.length:QUIZ.filter(q=>q.n===id).length;
+    const b=document.createElement("button");
+    b.className="chip"+(quizStufe===id?" on":"");
+    b.textContent=name+" "+n;
+    b.onclick=()=>{quizStufe=id;quizStart();};
+    box.appendChild(b);
+  });
+}
+function quizChips(){
+  const box=$("quizChips");box.innerHTML="";
+  QKAT.forEach(([id,name])=>{
+    const n=id==="alle"?quizPool().length
+      :QUIZ.filter(q=>q.k===id&&(quizStufe==="alle"||q.n===quizStufe)).length;
+    if(!n)return;
+    const b=document.createElement("button");
+    b.className="chip"+(quizKat===id?" on":"");
+    b.textContent=name+" "+n;
+    b.onclick=()=>{quizKat=id;quizStart();};
+    box.appendChild(b);
+  });
+}
+function quizStart(){
+  quizStufen();quizChips();
+  $("quizModus").textContent=quizZufall?"Zuf\u00e4llig \u00b7 umstellen auf der Reihe nach"
+    :"Der Reihe nach \u00b7 umstellen auf zuf\u00e4llig";
+  quizRest=quizPool().slice();
+  quizGesamt=quizRest.length;
+  quizNaechste();
+}
+function quizNaechste(){
+  if(!quizRest.length){
+    quizRest=quizPool().slice();
+    quizGesamt=quizRest.length;
+  }
+  if(!quizRest.length){
+    $("quizFrage").textContent="Keine Fragen in dieser Gruppe.";
+    $("quizAntwort").classList.add("hide");$("quizQuelle").textContent="";
+    $("quizZaehler").textContent="";return;
+  }
+  const i=quizZufall?Math.floor(Math.random()*quizRest.length):0;
+  quizAktuell=quizRest.splice(i,1)[0];
+  $("quizFrage").textContent=quizAktuell.f;
+  $("quizAntwort").textContent=quizAktuell.a;
+  $("quizAntwort").classList.add("hide");
+  $("quizQuelle").textContent=quizAktuell.q||"";
+  $("quizZaehler").textContent="Frage "+(quizGesamt-quizRest.length)+" von "+quizGesamt;
+  $("quizZeigen").textContent="Antwort zeigen";
+  window.scrollTo(0,0);
+}
+function quizAntwortZeigen(){
+  const a=$("quizAntwort");
+  a.classList.toggle("hide");
+  $("quizZeigen").textContent=a.classList.contains("hide")?"Antwort zeigen":"Antwort verbergen";
 }
 const DOK_GRUPPEN=[["fd-","Fr\u00fchdienst"],["ad-","Abenddienst"],
   ["putz-","Putzdienst"],["form-","Formulare"]];
@@ -2577,6 +2825,10 @@ function bindSettings(){
   $("pw-save").onclick=changePw;
   $("nutzOpen").onclick=openNutzung;
   $("startDok").onclick=()=>show("dokumente");
+  $("startQuiz").onclick=()=>{show("quiz");quizStart();};
+  $("quizZeigen").onclick=quizAntwortZeigen;
+  $("quizNext").onclick=quizNaechste;
+  $("quizModus").onclick=()=>{quizZufall=!quizZufall;quizStart();};
   
   $("if-cancel").onclick=()=>show("start");
   $("if-save").onclick=()=>{
